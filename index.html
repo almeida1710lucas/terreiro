@@ -35,7 +35,7 @@ button{cursor:pointer}
 .logo{width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
 .logo img{width:44px;height:44px;object-fit:contain}
 .grow{flex:1;min-width:0}
-.kicker{font-size:12px;font-weight:600;opacity:.95;line-height:1.25}
+.kicker{font-size:12px;font-weight:700;opacity:.97;line-height:1.25}
 .top h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
 .top .btn{flex:none}
 .main{flex:1;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
@@ -174,6 +174,7 @@ import {
 /* Configuração                                                        */
 /* ------------------------------------------------------------------ */
 const OWNER_EMAIL = "almeida1710lucas@gmail.com";
+const TENT_NAME = "Tenda de Umbanda Caboclo Ubirajara e João Canoeiro";
 const BASE_HIERARCHY = ["PP", "MP", "Baba"];
 
 const onHosting = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
@@ -254,6 +255,8 @@ const state = {
   links: {},            // mediumUid -> { cambones: [uid] }
   guides: [],           // guias que a pessoa pode ver
   guidesLoaded: false,
+  events: [],           // giras e festas
+  eventItems: [],       // pedidos das listas de cada gira
   cleanings: [],        // datas da escala de limpeza
   swaps: [],            // pedidos de troca
   swapPanel: null,      // painel aberto na tela de limpeza: "impediment" ou "swap"
@@ -313,6 +316,9 @@ function route() {
   if (name === "item") return { view: "item", id: arg || null };
   if (name === "reposicao") return { view: "reposicao" };
   if (name === "limpeza") return { view: "limpeza" };
+  if (name === "giras") return { view: "giras" };
+  if (name === "gira") return { view: "gira", id: arg || null };
+  if (name === "mais") return { view: "mais" };
   if (name === "data") return { view: "data", id: arg || null };
   if (name === "presenca") return { view: "presenca" };
   if (name === "guia") return { view: "guia", id: arg || null };
@@ -339,6 +345,7 @@ const ICON = {
   box: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
   cart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>',
   clean: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+  more: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
   star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
   plus: '<svg class="ic" style="width:18px;height:18px;stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   pencil: '<svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
@@ -356,21 +363,24 @@ function catIcon(cat, box) {
 /* ------------------------------------------------------------------ */
 function header(title, actionHtml, sub) {
   return `<header class="top">
-    <div class="logo"><img src="icons/icon-192.png" alt="Brasão da Tenda de Umbanda Caboclo Ubirajara e João Canoeiro"></div>
-    <div class="grow"><div class="kicker">${esc(sub || "Tenda Caboclo Ubirajara e João Canoeiro")}</div><h1>${esc(title)}</h1></div>
+    <div class="logo"><img src="icons/icon-192.png" alt="Brasão da ${esc(TENT_NAME)}"></div>
+    <div class="grow"><div class="kicker">${esc(sub || TENT_NAME)}</div><h1>${esc(title)}</h1></div>
     ${actionHtml || ""}
   </header>`;
 }
 
 function nav(view) {
-  const cur = (v) => (v === view ? ' aria-current="page"' : "");
+  // Telas de Guias e Pessoas ficam dentro de "Mais".
+  const group = { guias: "mais", pessoas: "mais", cambones: "mais" };
+  const here = group[view] || view;
+  const cur = (v) => (v === here ? ' aria-current="page"' : "");
   return `<nav class="nav" aria-label="Navegação principal">
     <a href="#inicio"${cur("inicio")}>${ICON.home}Início</a>
     ${isAdmin() ? `<a href="#estoque"${cur("estoque")}>${ICON.box}Estoque</a>` : ""}
     <a href="#reposicao"${cur("reposicao")}>${ICON.cart}Reposição</a>
     <a href="#limpeza"${cur("limpeza")}>${ICON.clean}Limpeza</a>
-    <a href="#guias"${cur("guias")}>${ICON.star}Guias</a>
-    <a href="#pessoas"${cur("pessoas")}>${ICON.people}Pessoas</a>
+    <a href="#giras"${cur("giras")}>${ICON.star}Giras</a>
+    <a href="#mais"${cur("mais")}>${ICON.more}Mais</a>
   </nav>`;
 }
 
@@ -402,8 +412,8 @@ function loadingScreen() {
 
 function loginScreen() {
   return `<div class="screen"><div class="center">
-    <img class="big" src="icons/icon-192.png" alt="Brasão da Tenda de Umbanda Caboclo Ubirajara e João Canoeiro">
-    <h2>Tenda Caboclo Ubirajara e João Canoeiro</h2>
+    <img class="big" src="icons/icon-192.png" alt="Brasão da ${esc(TENT_NAME)}">
+    <h2>${esc(TENT_NAME)}</h2>
     <p class="text">Entre com a sua conta Google. No primeiro acesso, um administrador precisa liberar o seu cadastro.</p>
     ${state.loginError ? `<div class="err" role="alert">${esc(state.loginError)}</div>` : ""}
     <button class="gbtn" data-action="login"${state.busy ? " disabled" : ""}>${ICON.google}Entrar com o Google</button>
@@ -508,6 +518,19 @@ function homeView() {
         <a class="btn outline small" href="#limpeza">Ver pedidos</a>
       </div>`
     : "";
+  const nextEvent = state.events.filter((e) => e.date >= todayStr()).sort(dateSort)[0];
+  const eventOpenItems = nextEvent && nextEvent.listOpen
+    ? state.eventItems.filter((i) => i.eventId === nextEvent.id && i.status === "open" && remaining(i) > 0).length
+    : 0;
+  const eventCardHome = nextEvent
+    ? `<div class="card yellow">
+        <div class="label" style="color:var(--yellow-text)">PRÓXIMA GIRA</div>
+        <p class="title">${esc(nextEvent.name)}</p>
+        <p class="sub" style="color:var(--ink-2)">${esc(dayLabel(nextEvent))}</p>
+        ${nextEvent.listOpen ? `<p class="text">${eventOpenItems ? (eventOpenItems === 1 ? "1 pedido espera alguém assumir." : eventOpenItems + " pedidos esperam alguém assumir.") : "Lista de pedidos aberta."}</p>` : ""}
+        <a class="btn outline small" href="#giras">Ver gira</a>
+      </div>`
+    : "";
   const camboneCard = myCambonaCount
     ? `<div class="card yellow">
         <div class="label" style="color:var(--yellow-text)">VOCÊ É CAMBONE</div>
@@ -521,6 +544,7 @@ function homeView() {
       ${pendingCard}
       ${alertCard}
       ${swapCard}
+      ${eventCardHome}
       ${cleanCard}
       ${takeCard}
       ${camboneCard}
@@ -531,10 +555,7 @@ function homeView() {
         <div class="soon"><span class="dot ok"></span>Guias dos médiuns e cambones</div>
         <div class="soon"><span class="dot ok"></span>Estoque e lista de reposição</div>
         <div class="soon"><span class="dot ok"></span>Escala de limpeza, presença e trocas</div>
-      </div>
-      <div class="card">
-        <div class="label">EM CONSTRUÇÃO</div>
-        <div class="soon"><span class="dot"></span>Giras e listas de pedidos</div>
+        <div class="soon"><span class="dot ok"></span>Giras e listas de pedidos</div>
       </div>
       <button class="btn ghost" data-action="logout">Sair da conta</button>
     </main>
@@ -919,7 +940,7 @@ function itemFormView(id) {
 }
 
 /* ---- Reposição (todos os membros) --------------------------------- */
-function pledgePanel(r, mine) {
+function pledgePanel(r, mine, coll = "restock") {
   const rem = remaining(r);
   const start = mine || (rem > 0 ? rem : 1);
   return `<div class="panel yellow">
@@ -930,16 +951,16 @@ function pledgePanel(r, mine) {
       <span class="unit">${esc(r.unit)}</span>
       <button type="button" class="step" data-action="step" data-dir="1" aria-label="Aumentar quantidade">+</button>
     </div>
-    ${rem + (mine || 0) > 0 ? `<button class="btn outline small" data-action="pledge-all" data-id="${esc(r.id)}">Levar tudo o que falta (${fmt(rem + (mine || 0))} ${esc(r.unit)})</button>` : ""}
+    ${rem + (mine || 0) > 0 ? `<button class="btn outline small" data-action="pledge-all" data-coll="${coll}" data-id="${esc(r.id)}">Levar tudo o que falta (${fmt(rem + (mine || 0))} ${esc(r.unit)})</button>` : ""}
     <p class="sub">Pode levar só uma parte. O restante continua aberto para outra pessoa assumir.</p>
     <div class="btns">
       <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
-      <button class="btn primary" style="flex:1.4" data-action="confirm-pledge" data-id="${esc(r.id)}">Confirmar</button>
+      <button class="btn primary" style="flex:1.4" data-action="confirm-pledge" data-coll="${coll}" data-id="${esc(r.id)}">Confirmar</button>
     </div>
   </div>`;
 }
 
-function receivePanel(r) {
+function receivePanel(r, coll = "restock") {
   const total = pledgeTotal(r);
   return `<div class="panel green">
     <div class="t">Quanto chegou?</div>
@@ -950,7 +971,7 @@ function receivePanel(r) {
     <p class="sub">Compromissos somam ${fmt(total)} ${esc(r.unit)}. Ao confirmar, a quantidade entra no estoque.</p>
     <div class="btns">
       <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
-      <button class="btn green" style="flex:1.4" data-action="confirm-receive" data-id="${esc(r.id)}">Dar baixa</button>
+      <button class="btn green" style="flex:1.4" data-action="confirm-receive" data-coll="${coll}" data-id="${esc(r.id)}">Dar baixa</button>
     </div>
   </div>`;
 }
@@ -1188,16 +1209,16 @@ function swapPanelHtml(mine) {
     const options = state.cleanings
       .filter((c) => c.batch === latest && c.id !== mine.id && c.date >= todayStr())
       .sort(dateSort)
-      .flatMap((c) => Object.keys(c.attendees || {})
-        .filter((uid) => uid !== me && uid !== c.focalUid && userById(uid))
-        .map((uid) => ({ uid, c })));
+      .flatMap((c) => [...new Set([c.focalUid, ...Object.keys(c.attendees || {})])]
+        .filter((uid) => uid && uid !== me && userById(uid))
+        .map((uid) => ({ uid, c, focal: c.focalUid === uid })));
     return `<div class="panel yellow">
       <div class="t">Trocar com quem?</div>
       ${options.length ? `<select class="input sm" id="swap-colleague" aria-label="Colega para trocar">
         <option value="">Escolher colega…</option>
-        ${options.map((o) => `<option value="${esc(o.uid)}|${esc(o.c.id)}">${esc(nameOf(o.uid))} · ${esc(shortDay(o.c.date))}</option>`).join("")}
+        ${options.map((o) => `<option value="${esc(o.uid)}|${esc(o.c.id)}">${esc(nameOf(o.uid))} · ${esc(shortDay(o.c.date))}${o.focal ? " (focal)" : ""}</option>`).join("")}
       </select>` : `<p class="sub">Nenhum colega disponível para troca agora.</p>`}
-      <p class="sub">Combine antes com o colega. Ele recebe o pedido, confirma, e depois o administrador aprova.</p>
+      <p class="sub">Combine antes com o colega. Ele recebe o pedido, confirma, e depois o administrador aprova. Cada um assume o lugar do outro, inclusive o papel de focal.</p>
       <div class="btns">
         <button class="btn ghost grow" data-action="close-swap">Cancelar</button>
         ${options.length ? `<button class="btn primary" style="flex:1.4" data-action="send-swap">Enviar pedido</button>` : ""}
@@ -1277,16 +1298,15 @@ function limpezaView() {
         <div class="label" style="color:var(--green)">SUA DATA</div>
         <p class="title">${esc(dayLabel(mine))}</p>
         <p class="sub" style="color:var(--ink-2)">${iAmFocal ? "Você é a pessoa focal." : "Focal: " + esc(nameOf(mine.focalUid)) + "."} Tarefa principal: <strong>${esc(mine.task || "—")}</strong></p>
-        ${iAmFocal
-          ? `<p class="sub">Para mudar a sua data, fale com um administrador.</p>`
-          : hasOpenRequest
-            ? `<p class="sub">Você já tem um pedido em andamento.</p>`
-            : state.swapPanel
-              ? swapPanelHtml(mine)
-              : `<div class="btns">
-                  <button class="btn outline small grow" data-action="open-swap" data-type="impediment">Tive um imprevisto</button>
-                  <button class="btn outline small grow" data-action="open-swap" data-type="swap">Troca com um colega</button>
-                </div>`}
+        ${hasOpenRequest
+          ? `<p class="sub">Você já tem um pedido em andamento.</p>`
+          : state.swapPanel
+            ? swapPanelHtml(mine)
+            : `<div class="btns">
+                ${iAmFocal ? "" : `<button class="btn outline small grow" data-action="open-swap" data-type="impediment">Tive um imprevisto</button>`}
+                <button class="btn outline small grow" data-action="open-swap" data-type="swap">Troca com um colega</button>
+              </div>
+              ${iAmFocal ? `<p class="sub">Para um imprevisto, fale com um administrador.</p>` : ""}`}
       </div>`;
     } else {
       body += `<div class="card amber"><div class="label amber">ESCOLHA UMA DATA</div>
@@ -1406,6 +1426,163 @@ function presenceView() {
   </div>`;
 }
 
+/* ---- Giras e listas de pedidos ------------------------------------ */
+function eventItemCard(it) {
+  const me = state.user.uid;
+  const admin = isAdmin();
+  const total = pledgeTotal(it);
+  const rem = remaining(it);
+  const pct = Math.min(100, Math.round((total / Number(it.desired)) * 100));
+  const mine = (it.pledges || {})[me];
+  const who = Object.entries(it.pledges || {})
+    .map(([uid, q]) => `${esc(firstName(nameOf(uid)))} ${fmt(q)} ${esc(it.unit)}`);
+  let controls = "";
+  if (it.status === "received") {
+    controls = `<span class="chip" style="background:var(--green);color:#fff;align-self:flex-start">Recebido${it.receivedQty != null ? ": " + fmt(it.receivedQty) + " " + esc(it.unit) : ""}</span>`;
+  } else {
+    if (state.openPledge === it.id) {
+      controls = pledgePanel(it, mine, "eventItems");
+    } else if (mine) {
+      controls = `<div class="btns" style="align-items:center">
+        <button class="btn outline small" data-action="open-pledge" data-id="${esc(it.id)}">Alterar meu compromisso</button>
+        <button class="btn link" data-action="drop-pledge" data-coll="eventItems" data-id="${esc(it.id)}">Desistir</button></div>`;
+    } else if (rem > 0) {
+      controls = `<div class="btns"><button class="btn primary small" data-action="open-pledge" data-id="${esc(it.id)}">Eu levo</button></div>`;
+    } else {
+      controls = `<span class="chip" style="background:var(--green);color:#fff;align-self:flex-start">Tudo assumido</span>`;
+    }
+    if (admin) {
+      controls += state.openReceive === it.id
+        ? receivePanel(it, "eventItems")
+        : `<div class="btns" style="align-items:center">
+            <button class="btn green small grow" data-action="open-receive" data-id="${esc(it.id)}">Confirmar recebimento</button>
+            <button class="btn link" data-action="remove-event-item" data-id="${esc(it.id)}">Remover</button></div>`;
+    }
+  }
+  return `<div style="padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+    <div class="row"><div class="grow"><p class="name" style="font-size:15px">${esc(it.name)}</p></div>
+      <span class="chip member">Pedido: ${fmt(it.desired)} ${esc(it.unit)}</span></div>
+    <div class="progress" role="img" aria-label="${fmt(total)} de ${fmt(it.desired)} ${esc(it.unit)} assumidos"><div style="width:${pct}%"></div></div>
+    <p class="sub" style="color:var(--ink-2)">${who.length ? who.join(" · ") + " · " : "Ninguém assumiu ainda · "}<strong style="color:${rem ? "var(--amber-text)" : "var(--green)"}">${rem ? "falta " + fmt(rem) + " " + esc(it.unit) : "completo"}</strong></p>
+    ${controls}
+  </div>`;
+}
+
+function eventCard(e) {
+  const admin = isAdmin();
+  const items = state.eventItems.filter((i) => i.eventId === e.id).sort(byName);
+  const showItems = e.listOpen || admin;
+  const chip = e.listOpen
+    ? '<span class="chip" style="background:var(--green-bg);color:var(--green)">Lista de pedidos aberta</span>'
+    : '<span class="chip member">Sem lista de pedidos</span>';
+  let listHtml = "";
+  if (showItems && items.length) {
+    listHtml += `<div class="label" style="margin-top:4px">PEDIDOS${e.listOpen ? "" : " (fechada para os membros)"}</div>${items.map(eventItemCard).join("")}`;
+  } else if (e.listOpen && !items.length) {
+    listHtml += `<p class="sub">Nenhum pedido na lista ainda.</p>`;
+  }
+  const adminHtml = admin
+    ? `<button class="btn ${e.listOpen ? "ghost" : "primary"} small" data-action="toggle-list" data-id="${esc(e.id)}">${e.listOpen ? "Fechar lista de pedidos" : "Abrir lista de pedidos"}</button>
+       ${e.listOpen ? `<div style="padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+         <div class="label">ADICIONAR PEDIDO</div>
+         <input class="input sm" data-keep id="ei-name-${esc(e.id)}" maxlength="80" autocomplete="off" placeholder="Ex.: Tecido branco" aria-label="Nome do pedido">
+         <div class="addrow">
+           <input class="input sm" data-keep id="ei-qty-${esc(e.id)}" inputmode="decimal" placeholder="Qtd" aria-label="Quantidade">
+           <input class="input sm" data-keep id="ei-unit-${esc(e.id)}" list="ev-units" maxlength="20" autocomplete="off" placeholder="Unidade" aria-label="Unidade">
+           <button class="btn outline small grow" data-action="add-event-item" data-id="${esc(e.id)}">Adicionar</button>
+         </div></div>` : ""}`
+    : "";
+  return `<div class="card yellow">
+    <div class="dayhead">
+      <p class="title">${esc(e.name)}</p>
+      ${admin ? `<a class="iconbtn" href="#gira/${esc(e.id)}" aria-label="Editar ${esc(e.name)}">${ICON.pencil}</a>` : ""}
+    </div>
+    <p class="sub" style="color:var(--ink-2)">${esc(dayLabel(e))}</p>
+    ${e.description ? `<p class="text">${esc(e.description)}</p>` : ""}
+    <div>${chip}</div>
+    ${listHtml}
+    ${adminHtml}
+  </div>`;
+}
+
+function eventsView() {
+  const admin = isAdmin();
+  const today = todayStr();
+  const upcoming = state.events.filter((e) => e.date >= today).sort(dateSort);
+  const past = state.events.filter((e) => e.date < today).sort((a, b) => dateSort(b, a));
+  let body = upcoming.length
+    ? upcoming.map(eventCard).join("")
+    : `<div class="card soft"><p class="text">${admin ? "Nenhuma gira cadastrada. Toque em Nova gira para começar." : "Nenhuma gira marcada por enquanto."}</p></div>`;
+  if (past.length) {
+    body += `<details class="more"><summary>Giras anteriores (${past.length})</summary>
+      ${past.map((e) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><p class="name">${esc(e.name)}</p><p class="sub">${esc(dayLabel(e))}</p></div>`).join("")}
+    </details>`;
+  }
+  body += `<datalist id="ev-units">${optionsHtml(BASE_UNITS)}</datalist>`;
+  return `<div class="screen">
+    ${header("Giras", admin ? `<a class="btn gold small" href="#gira">${ICON.plus}Nova gira</a>` : "", "Agenda do terreiro")}
+    <main class="main">${body}</main>
+    ${nav("giras")}
+  </div>`;
+}
+
+function eventFormView(id) {
+  const existing = id ? state.events.find((e) => e.id === id) : null;
+  if (id && !existing) {
+    return `<div class="screen">${header("Gira")}
+      <main class="main"><div class="card soft"><p class="text">Esta gira não foi encontrada.</p></div>
+      <a class="btn outline" href="#giras">Voltar às giras</a></main>${nav("giras")}</div>`;
+  }
+  const e = existing || { name: "", date: "", time: "", description: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar gira" : "Nova gira")}
+    <form data-form="event" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="e-name">Nome da gira ou festa</label>
+          <input class="input" id="e-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Gira de Caboclos" value="${esc(e.name)}">
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="e-date">Data</label>
+            <input class="input" id="e-date" name="date" type="date" value="${esc(e.date)}">
+          </div>
+          <div class="field grow">
+            <label for="e-time">Horário</label>
+            <input class="input" id="e-time" name="time" type="time" value="${esc(e.time || "")}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="e-desc">Descrição (opcional)</label>
+          <textarea class="input" id="e-desc" name="description" maxlength="300" placeholder="Ex.: traje branco, chegar às 18h30">${esc(e.description || "")}</textarea>
+        </div>
+        <div id="event-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-event" data-id="${esc(id)}">Excluir esta gira</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#giras">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar gira</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Mais ---------------------------------------------------------- */
+function moreView() {
+  const entry = (href, icon, title, sub) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:12px;min-height:64px">
+    <span style="color:var(--red);flex:none">${icon}</span>
+    <span class="grow"><span class="name" style="display:block">${title}</span><span class="sub" style="display:block">${sub}</span></span></a>`;
+  return `<div class="screen">
+    ${header("Mais", "", "Outras áreas do app")}
+    <main class="main">
+      ${entry("#guias", ICON.star, "Guias", "Entidades dos médiuns e dos cambones")}
+      ${entry("#pessoas", ICON.people, "Pessoas", isAdmin() ? "Cadastros, hierarquia e cambones" : "Membros da casa")}
+      <button class="btn ghost" data-action="logout">Sair da conta</button>
+    </main>
+    ${nav("mais")}
+  </div>`;
+}
+
 /* ---- Roteamento de telas ----------------------------------------- */
 function screen() {
   if (state.loading) return loadingScreen();
@@ -1424,6 +1601,9 @@ function screen() {
   if (r.view === "item") return isAdmin() ? itemFormView(r.id) : homeView();
   if (r.view === "reposicao") return restockView();
   if (r.view === "limpeza") return limpezaView();
+  if (r.view === "giras") return eventsView();
+  if (r.view === "gira") return isAdmin() ? eventFormView(r.id) : homeView();
+  if (r.view === "mais") return moreView();
   if (r.view === "data") return isAdmin() ? cleaningFormView(r.id) : homeView();
   if (r.view === "presenca") return isAdmin() ? presenceView() : homeView();
   return homeView();
@@ -1443,7 +1623,7 @@ function isTyping() {
 function render() {
   if (isTyping()) { renderPending = true; return; }
   // Formulário de guia aberto: não apaga o que a pessoa já digitou.
-  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"], form[data-form="cleaning"]') && render.lastHash === location.hash) {
+  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"], form[data-form="cleaning"], form[data-form="event"]') && render.lastHash === location.hash) {
     renderPending = false;
     return;
   }
@@ -1481,6 +1661,8 @@ function stopData() {
   swapUnsubs.forEach((u) => u());
   swapUnsubs.clear();
   swapSnaps.clear();
+  state.events = [];
+  state.eventItems = [];
   state.cleanings = [];
   state.swaps = [];
   state.swapPanel = null;
@@ -1594,6 +1776,15 @@ function startData() {
       state.cleanings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       render();
     }, fatal));
+
+  dataUnsubs.push(onSnapshot(collection(db, "events"), (snap) => {
+    state.events = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
+  dataUnsubs.push(onSnapshot(collection(db, "eventItems"), (snap) => {
+    state.eventItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
 
   const uid = state.user.uid;
   const swapQueries = key === "admin"
@@ -1744,6 +1935,35 @@ async function saveLinks(mediumUid, cambones, okMsg) {
   }
 }
 
+async function saveEvent(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const date = String(data.get("date") || "");
+  const time = String(data.get("time") || "");
+  const description = String(data.get("description") || "").trim();
+  const errEl = document.getElementById("event-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome da gira.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Escolha a data.");
+  errEl.hidden = true;
+  const payload = { name: name.slice(0, 80), date, time, description: description.slice(0, 300) };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "events", id), payload);
+    } else {
+      await addDoc(collection(db, "events"), { ...payload, listOpen: false, createdAt: serverTimestamp() });
+    }
+    toast("Gira salva.");
+    location.hash = "#giras";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
 async function saveCleaning(form) {
   const data = new FormData(form);
   const id = form.dataset.id;
@@ -1859,6 +2079,12 @@ async function saveGuide(form) {
   }
 }
 
+function recOf(el) {
+  const coll = el.dataset.coll === "eventItems" ? "eventItems" : "restock";
+  const list = coll === "eventItems" ? state.eventItems : state.restock;
+  return { coll, rec: list.find((x) => x.id === el.dataset.id) };
+}
+
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-action]");
   if (!el) return;
@@ -1933,35 +2159,42 @@ document.addEventListener("click", (ev) => {
       break;
     }
     case "pledge-all": {
-      const r = state.restock.find((x) => x.id === el.dataset.id);
+      const { rec: r } = recOf(el);
       if (r) document.getElementById("pledge-qty").value = raw(remaining(r) + Number((r.pledges || {})[me] || 0));
       break;
     }
     case "confirm-pledge": {
-      const r = state.restock.find((x) => x.id === el.dataset.id);
+      const { coll, rec: r } = recOf(el);
       if (!r) break;
       const mine = Number((r.pledges || {})[me] || 0);
       const q = num(document.getElementById("pledge-qty").value);
       if (!(q > 0)) { toast("Digite uma quantidade maior que zero."); break; }
       if (q > remaining(r) + mine + 1e-9) { toast("Só faltam " + fmt(remaining(r) + mine) + " " + r.unit + "."); break; }
-      updateDoc(doc(db, "restock", r.id), { ["pledges." + me]: q })
+      updateDoc(doc(db, coll, r.id), { ["pledges." + me]: q })
         .then(() => { state.openPledge = null; toast("Combinado: você leva " + fmt(q) + " " + r.unit + "."); render(); })
         .catch((e) => toast(errMsg(e)));
       break;
     }
     case "drop-pledge": {
-      const r = state.restock.find((x) => x.id === el.dataset.id);
+      const { coll, rec: r } = recOf(el);
       if (!r || !confirm("Desistir de levar " + r.name + "?")) break;
-      updateDoc(doc(db, "restock", r.id), { ["pledges." + me]: deleteField() })
+      updateDoc(doc(db, coll, r.id), { ["pledges." + me]: deleteField() })
         .then(() => toast("Compromisso removido."))
         .catch((e) => toast(errMsg(e)));
       break;
     }
     case "confirm-receive": {
-      const r = state.restock.find((x) => x.id === el.dataset.id);
+      const { coll, rec: r } = recOf(el);
       if (!r) break;
       const q = num(document.getElementById("recv-qty").value);
       if (!(q > 0)) { toast("Digite a quantidade que chegou."); break; }
+      if (coll === "eventItems") {
+        // Listas de gira não mexem no estoque.
+        updateDoc(doc(db, "eventItems", r.id), { status: "received", receivedQty: q, receivedAt: serverTimestamp() })
+          .then(() => { state.openReceive = null; toast("Recebimento registrado."); render(); })
+          .catch((e) => toast(errMsg(e)));
+        break;
+      }
       const item = state.items.find((i) => i.id === r.itemId);
       const batch = writeBatch(db);
       batch.update(doc(db, "restock", r.id), { status: "received", receivedQty: q, receivedAt: serverTimestamp() });
@@ -1969,6 +2202,45 @@ document.addEventListener("click", (ev) => {
       batch.commit()
         .then(() => { state.openReceive = null; toast(item ? "Recebido. Estoque atualizado." : "Recebimento registrado."); render(); })
         .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "toggle-list": {
+      const e = state.events.find((x) => x.id === el.dataset.id);
+      if (!e) break;
+      updateDoc(doc(db, "events", e.id), { listOpen: !e.listOpen })
+        .then(() => toast(e.listOpen ? "Lista fechada para os membros." : "Lista aberta para os membros."))
+        .catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "add-event-item": {
+      const id = el.dataset.id;
+      const name = String(document.getElementById("ei-name-" + id).value || "").trim();
+      const q = num(document.getElementById("ei-qty-" + id).value);
+      const unit = String(document.getElementById("ei-unit-" + id).value || "").trim();
+      if (!name) { toast("Escreva o nome do pedido."); break; }
+      if (!(q > 0)) { toast("Digite a quantidade."); break; }
+      if (!unit) { toast("Informe a unidade, por exemplo un, kg ou m."); break; }
+      addDoc(collection(db, "eventItems"), {
+        eventId: id, name: name.slice(0, 80), desired: q, unit: unit.slice(0, 20),
+        pledges: {}, status: "open", createdAt: serverTimestamp()
+      }).then(() => toast(name + " entrou na lista.")).catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "remove-event-item": {
+      const it = state.eventItems.find((x) => x.id === el.dataset.id);
+      if (!it || !confirm("Tirar " + it.name + " da lista? Os compromissos assumidos serão apagados.")) break;
+      deleteDoc(doc(db, "eventItems", it.id)).then(() => toast("Pedido removido.")).catch((er) => toast(errMsg(er)));
+      break;
+    }
+    case "delete-event": {
+      const e = state.events.find((x) => x.id === el.dataset.id);
+      if (!e || !confirm("Excluir a gira " + e.name + "? A lista de pedidos dela também será apagada.")) break;
+      const batch = writeBatch(db);
+      state.eventItems.filter((i) => i.eventId === e.id).forEach((i) => batch.delete(doc(db, "eventItems", i.id)));
+      batch.delete(doc(db, "events", e.id));
+      batch.commit()
+        .then(() => { toast("Gira excluída."); location.hash = "#giras"; })
+        .catch((er) => toast(errMsg(er)));
       break;
     }
     case "remove-restock": {
@@ -2063,15 +2335,26 @@ document.addEventListener("click", (ev) => {
       const A = w.fromUid;
       const ref = doc(db, "swaps", w.id);
       const batch = writeBatch(db);
+      // Tira "out" do lugar que ocupa na data e coloca "inn" no mesmo lugar.
+      const takePlace = (c, out, inn) => {
+        const patch = { ["attendance." + out]: deleteField() };
+        if (c.focalUid === out) patch.focalUid = inn;
+        if ((c.attendees || {})[out]) {
+          patch["attendees." + out] = deleteField();
+          patch["attendees." + inn] = true;
+        }
+        return patch;
+      };
       if (w.type === "impediment") {
         if (!cx || !(cx.attendees || {})[A]) { toast("A situação mudou: " + nameOf(A) + " não está mais nessa data."); break; }
+        if (cx.focalUid === A) { toast("Esta pessoa é a focal da data. Troque o focal na data antes."); break; }
         batch.update(doc(db, "cleanings", cx.id), { ["attendees." + A]: deleteField(), ["attendance." + A]: deleteField() });
       } else {
         const cy = cleaningById(w.targetCleaningId);
         const B = w.targetUid;
-        if (!cx || !cy || !(cx.attendees || {})[A] || !(cy.attendees || {})[B]) { toast("A situação mudou: confira as datas antes de aprovar."); break; }
-        batch.update(doc(db, "cleanings", cx.id), { ["attendees." + A]: deleteField(), ["attendance." + A]: deleteField(), ["attendees." + B]: true });
-        batch.update(doc(db, "cleanings", cy.id), { ["attendees." + B]: deleteField(), ["attendance." + B]: deleteField(), ["attendees." + A]: true });
+        if (!cx || !cy || !inDate(cx, A) || !inDate(cy, B)) { toast("A situação mudou: confira as datas antes de aprovar."); break; }
+        batch.update(doc(db, "cleanings", cx.id), takePlace(cx, A, B));
+        batch.update(doc(db, "cleanings", cy.id), takePlace(cy, B, A));
       }
       batch.update(ref, { status: "approved", decidedAt: serverTimestamp() });
       batch.commit()
@@ -2140,6 +2423,7 @@ document.addEventListener("submit", (ev) => {
   if (form.dataset.form === "guide") saveGuide(form);
   if (form.dataset.form === "item") saveItem(form);
   if (form.dataset.form === "cleaning") saveCleaning(form);
+  if (form.dataset.form === "event") saveEvent(form);
 });
 
 document.addEventListener("change", (ev) => {
