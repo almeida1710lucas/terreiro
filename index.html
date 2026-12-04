@@ -115,6 +115,31 @@ select.input{padding-right:8px}
 .cat[aria-pressed="true"] span.t{font-weight:800;color:var(--ink)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink)}
 .check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.chips{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+.chipbtn{min-height:44px;flex:none;border:1.5px solid #D9D3CB;border-radius:999px;background:#fff;color:var(--ink-2);font-size:14px;font-weight:700;padding:0 16px}
+.chipbtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.stockrow{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);margin:0 -20px}
+.stockrow.alert{background:var(--amber-bg);border-bottom-color:#F0D4AE}
+.stocklink{text-decoration:none;color:inherit;display:block;min-height:44px}
+.badge{display:inline-block;background:var(--amber);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-bottom:2px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty .input{width:68px;min-height:44px;text-align:center;font-size:17px;font-weight:800;padding:0 4px}
+.stockrow.alert .qty .input{border-color:var(--amber);color:var(--amber-text)}
+.unit{font-size:14px;font-weight:700;color:var(--ink-2);min-width:26px}
+.progress{height:8px;border-radius:999px;background:#EDE9E3;overflow:hidden}
+.progress > div{height:100%;background:var(--green)}
+.panel{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.panel.yellow{background:var(--yellow-bg);border:1.5px solid var(--yellow)}
+.panel.green{background:var(--green-bg);border:1.5px solid var(--green)}
+.panel .t{font-size:14px;font-weight:800}
+.qtyrow{display:flex;align-items:center;gap:8px}
+.qtyrow .input{width:84px;text-align:center;font-size:18px;font-weight:800}
+.step{width:44px;height:44px;border:1.5px solid #8A6A00;border-radius:12px;background:#fff;color:var(--yellow-text);font-size:24px;font-weight:800;line-height:1}
+.addrow{display:flex;gap:8px;align-items:center}
+.addrow .input{width:96px;flex:none}
+details.more{border:1.5px solid var(--line);border-radius:16px;padding:0 14px}
+details.more summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:800;color:var(--red-text);cursor:pointer}
+details.more[open]{padding-bottom:8px}
 .linkrow{display:flex;gap:8px;align-items:center}
 .linkrow select{flex:1;min-width:0}
 .sticky-actions{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;flex:none}
@@ -135,7 +160,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  collection, query, where, serverTimestamp
+  collection, query, where, serverTimestamp, writeBatch, increment, deleteField
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 /* ------------------------------------------------------------------ */
@@ -222,6 +247,12 @@ const state = {
   links: {},            // mediumUid -> { cambones: [uid] }
   guides: [],           // guias que a pessoa pode ver
   guidesLoaded: false,
+  items: [],            // estoque (só administradores)
+  restock: [],          // lista de reposição
+  meta: null,           // meta/stock: data da última revisão
+  filter: "all",        // filtro de categoria do estoque
+  openPledge: null,     // reposição com o painel "Eu levo" aberto
+  openReceive: null,    // reposição com o painel de recebimento aberto
   loginError: "",
   fatal: "",
   busy: false
@@ -264,6 +295,10 @@ function route() {
   if (name === "pessoas") return { view: "pessoas" };
   if (name === "cambones") return { view: "cambones" };
   if (name === "guias") return { view: "guias" };
+  if (name === "estoque") return { view: "estoque" };
+  if (name === "revisao") return { view: "revisao" };
+  if (name === "item") return { view: "item", id: arg || null };
+  if (name === "reposicao") return { view: "reposicao" };
   if (name === "guia") return { view: "guia", id: arg || null };
   return { view: "inicio" };
 }
@@ -285,6 +320,8 @@ function errMsg(e) {
 const ICON = {
   home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   people: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.7"/></svg>',
+  box: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  cart: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>',
   star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
   plus: '<svg class="ic" style="width:18px;height:18px;stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   pencil: '<svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
@@ -300,10 +337,10 @@ function catIcon(cat, box) {
 /* ------------------------------------------------------------------ */
 /* Peças de tela                                                       */
 /* ------------------------------------------------------------------ */
-function header(title, actionHtml) {
+function header(title, actionHtml, sub) {
   return `<header class="top">
     <div class="logo"><img src="icons/icon-192.png" alt="Brasão da Tenda de Umbanda Caboclo Ubirajara e João Canoeiro"></div>
-    <div class="grow"><div class="kicker">Tenda Caboclo Ubirajara e João Canoeiro</div><h1>${esc(title)}</h1></div>
+    <div class="grow"><div class="kicker">${esc(sub || "Tenda Caboclo Ubirajara e João Canoeiro")}</div><h1>${esc(title)}</h1></div>
     ${actionHtml || ""}
   </header>`;
 }
@@ -312,6 +349,8 @@ function nav(view) {
   const cur = (v) => (v === view ? ' aria-current="page"' : "");
   return `<nav class="nav" aria-label="Navegação principal">
     <a href="#inicio"${cur("inicio")}>${ICON.home}Início</a>
+    ${isAdmin() ? `<a href="#estoque"${cur("estoque")}>${ICON.box}Estoque</a>` : ""}
+    <a href="#reposicao"${cur("reposicao")}>${ICON.cart}Reposição</a>
     <a href="#guias"${cur("guias")}>${ICON.star}Guias</a>
     <a href="#pessoas"${cur("pessoas")}>${ICON.people}Pessoas</a>
   </nav>`;
@@ -402,11 +441,28 @@ function homeView() {
   const pending = isAdmin() ? state.users.filter((u) => u.status === "pending") : [];
   const name = firstName(state.profile.name);
   const myCambonaCount = Object.values(state.links).filter((l) => (l.cambones || []).includes(state.user.uid)).length;
+  const inList = new Set(openRestock().map((r) => r.itemId));
+  const alertCount = isAdmin() ? state.items.filter((i) => isAlert(i) && !inList.has(i.id)).length : 0;
+  const toTake = openRestock().filter((r) => remaining(r) > 0).length;
   const pendingCard = pending.length
     ? `<div class="card blue">
         <div class="row"><div class="label blue grow">PARA VOCÊ APROVAR</div><span class="chip count">${pending.length}</span></div>
         <p class="text">${pending.length === 1 ? "1 cadastro aguardando aprovação" : pending.length + " cadastros aguardando aprovação"}</p>
         <a class="btn outline small" href="#pessoas">Ver cadastros</a>
+      </div>`
+    : "";
+  const alertCard = alertCount
+    ? `<div class="card amber">
+        <div class="row"><div class="label amber grow">ALERTA DE REPOSIÇÃO</div><span class="chip count" style="background:var(--amber)">${alertCount}</span></div>
+        <p class="text">${alertCount === 1 ? "1 item abaixo do mínimo, fora da lista" : alertCount + " itens abaixo do mínimo, fora da lista"}</p>
+        <a class="btn outline small" href="#reposicao">Montar lista de reposição</a>
+      </div>`
+    : "";
+  const takeCard = toTake
+    ? `<div class="card yellow">
+        <div class="label" style="color:var(--yellow-text)">REPOSIÇÃO EM ABERTO</div>
+        <p class="text">${toTake === 1 ? "1 item espera alguém assumir" : toTake + " itens esperam alguém assumir"}</p>
+        <a class="btn outline small" href="#reposicao">Ver o que falta</a>
       </div>`
     : "";
   const camboneCard = myCambonaCount
@@ -420,16 +476,18 @@ function homeView() {
     ${header("Olá, " + name)}
     <main class="main">
       ${pendingCard}
+      ${alertCard}
+      ${takeCard}
       ${camboneCard}
       <div class="card soft">
         <div class="label">JÁ FUNCIONA</div>
         <div class="soon"><span class="dot ok"></span>Login com Google e aprovação de cadastros</div>
         <div class="soon"><span class="dot ok"></span>Pessoas, hierarquia e administradores</div>
         <div class="soon"><span class="dot ok"></span>Guias dos médiuns e cambones</div>
+        <div class="soon"><span class="dot ok"></span>Estoque e lista de reposição</div>
       </div>
       <div class="card">
         <div class="label">EM CONSTRUÇÃO</div>
-        <div class="soon"><span class="dot"></span>Estoque e lista de reposição</div>
         <div class="soon"><span class="dot"></span>Escala de limpeza</div>
         <div class="soon"><span class="dot"></span>Giras e listas de pedidos</div>
       </div>
@@ -690,6 +748,283 @@ function guideFormView(id) {
   </div>`;
 }
 
+/* ---- Estoque e reposição: utilidades ------------------------------ */
+const BASE_CATS = ["Animais", "Bebidas", "Velas", "Alimentos", "Itens ritualísticos"];
+const BASE_UNITS = ["un", "kg", "g", "L", "ml", "pacote", "caixa", "cabeça", "maço", "metro"];
+const fmt = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+const num = (v) => {
+  const n = parseFloat(String(v ?? "").trim().replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+};
+const raw = (n) => String(n).replace(".", ",");
+const byCatName = (a, b) =>
+  String(a.category).localeCompare(String(b.category), "pt-BR", { sensitivity: "base" }) || byName(a, b);
+const isAlert = (it) => Number(it.quantity) <= Number(it.minimum);
+const openRestock = () => state.restock.filter((r) => r.status === "open");
+const pledgeTotal = (r) => Object.values(r.pledges || {}).reduce((a, v) => a + (Number(v) || 0), 0);
+const remaining = (r) => Math.max(0, Number(r.desired) - pledgeTotal(r));
+function fmtDate(ts) {
+  const d = ts && ts.toDate ? ts.toDate() : null;
+  return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+}
+function uniqueSorted(list, base) {
+  const set = new Set(base);
+  list.forEach((v) => { if (v) set.add(v); });
+  return [...set].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+}
+const catOptions = () => uniqueSorted(state.items.map((i) => i.category), BASE_CATS);
+const unitOptions = () => uniqueSorted(state.items.map((i) => i.unit), BASE_UNITS);
+const optionsHtml = (list) => list.map((v) => `<option value="${esc(v)}">`).join("");
+
+/* ---- Estoque (administradores) ------------------------------------ */
+function stockRow(it) {
+  const alert = isAlert(it);
+  return `<div class="stockrow${alert ? " alert" : ""}">
+    <a class="grow stocklink" href="#item/${esc(it.id)}" aria-label="Editar ${esc(it.name)}">
+      ${alert ? '<span class="badge">REPOR</span>' : ""}
+      <p class="name">${esc(it.name)}</p>
+      <p class="sub">${esc(it.category)} · mínimo ${fmt(it.minimum)} ${esc(it.unit)}</p>
+    </a>
+    <div class="qty">
+      <input class="input" data-keep data-qty="${esc(it.id)}" inputmode="decimal" value="${esc(raw(it.quantity))}" aria-label="Quantidade de ${esc(it.name)}">
+      <span class="unit">${esc(it.unit)}</span>
+    </div>
+  </div>`;
+}
+
+function stockView() {
+  const reviewing = route().view === "revisao";
+  const cats = catOptions();
+  if (state.filter !== "all" && !cats.includes(state.filter)) state.filter = "all";
+  const items = state.items
+    .filter((i) => state.filter === "all" || i.category === state.filter)
+    .sort(byCatName);
+  const alerts = state.items.filter(isAlert).length;
+  const last = fmtDate(state.meta?.lastReviewAt);
+  const sub = reviewing
+    ? "Confira cada quantidade e conclua"
+    : last ? "Última revisão: " + last : "Nenhuma revisão feita ainda";
+  const chip = (v, label) => `<button class="chipbtn" data-action="filter" data-cat="${esc(v)}" aria-pressed="${state.filter === v}">${esc(label)}</button>`;
+  const rows = items.length
+    ? `<div>${items.map(stockRow).join("")}</div>`
+    : `<div class="card soft"><p class="text">${state.items.length ? "Nenhum item nesta categoria." : "Nenhum item cadastrado ainda. Toque em Novo item para começar."}</p></div>`;
+  const body = `${alerts ? `<p class="sub"><strong>${alerts}</strong> ${alerts === 1 ? "item abaixo do mínimo" : "itens abaixo do mínimo"}</p>` : ""}
+    ${rows}
+    ${reviewing ? "" : `<a class="btn dashed" href="#item">${ICON.plus}Novo item</a>`}`;
+  const action = reviewing ? "" : `<a class="btn gold small" href="#revisao">Fazer revisão</a>`;
+  return `<div class="screen">
+    ${header(reviewing ? "Revisão do estoque" : "Estoque", action, sub)}
+    <div class="chips" role="group" aria-label="Filtrar por categoria">${chip("all", "Todos")}${cats.map((c) => chip(c, c)).join("")}</div>
+    <main class="main">${body}</main>
+    ${reviewing
+      ? `<div class="sticky-actions"><a class="btn ghost grow" href="#estoque">Cancelar</a><button class="btn primary" style="flex:1.6" data-action="finish-review">Concluir revisão</button></div>`
+      : nav("estoque")}
+  </div>`;
+}
+
+function itemFormView(id) {
+  const existing = id ? state.items.find((i) => i.id === id) : null;
+  if (id && !existing) {
+    return `<div class="screen">${header("Item")}
+      <main class="main"><div class="card soft"><p class="text">Este item não foi encontrado.</p></div>
+      <a class="btn outline" href="#estoque">Voltar ao estoque</a></main>${nav("estoque")}</div>`;
+  }
+  const it = existing || { name: "", category: "", unit: "", quantity: "", minimum: "", note: "" };
+  return `<div class="screen">
+    ${header(existing ? "Editar item" : "Novo item")}
+    <form data-form="item" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="i-name">Nome do item</label>
+          <input class="input" id="i-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Vela branca" value="${esc(it.name)}">
+        </div>
+        <div class="field">
+          <label for="i-cat">Categoria</label>
+          <input class="input" id="i-cat" name="category" maxlength="40" autocomplete="off" list="cat-list" placeholder="Ex.: Velas" value="${esc(it.category)}">
+          <datalist id="cat-list">${optionsHtml(catOptions())}</datalist>
+        </div>
+        <div class="field">
+          <label for="i-unit">Unidade de medida</label>
+          <input class="input" id="i-unit" name="unit" maxlength="20" autocomplete="off" list="unit-list" placeholder="Ex.: kg, L, un, cabeça" value="${esc(it.unit)}">
+          <datalist id="unit-list">${optionsHtml(unitOptions())}</datalist>
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="i-qty">Quantidade atual</label>
+            <input class="input" id="i-qty" name="quantity" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(it.quantity === "" ? "" : raw(it.quantity))}">
+          </div>
+          <div class="field grow">
+            <label for="i-min">Avisar quando chegar a</label>
+            <input class="input" id="i-min" name="minimum" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(it.minimum === "" ? "" : raw(it.minimum))}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="i-note">Observação (fornecedor, data de compra...)</label>
+          <input class="input" id="i-note" name="note" maxlength="200" autocomplete="off" value="${esc(it.note || "")}">
+        </div>
+        <div id="item-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-item" data-id="${esc(id)}">Excluir este item</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#estoque">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar item</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Reposição (todos os membros) --------------------------------- */
+function pledgePanel(r, mine) {
+  const rem = remaining(r);
+  const start = mine || (rem > 0 ? rem : 1);
+  return `<div class="panel yellow">
+    <div class="t">Quanto você leva?</div>
+    <div class="qtyrow">
+      <button type="button" class="step" data-action="step" data-dir="-1" aria-label="Diminuir quantidade">−</button>
+      <input class="input" id="pledge-qty" data-keep inputmode="decimal" value="${esc(raw(start))}" aria-label="Quantidade que você leva">
+      <span class="unit">${esc(r.unit)}</span>
+      <button type="button" class="step" data-action="step" data-dir="1" aria-label="Aumentar quantidade">+</button>
+    </div>
+    ${rem + (mine || 0) > 0 ? `<button class="btn outline small" data-action="pledge-all" data-id="${esc(r.id)}">Levar tudo o que falta (${fmt(rem + (mine || 0))} ${esc(r.unit)})</button>` : ""}
+    <p class="sub">Pode levar só uma parte. O restante continua aberto para outra pessoa assumir.</p>
+    <div class="btns">
+      <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
+      <button class="btn primary" style="flex:1.4" data-action="confirm-pledge" data-id="${esc(r.id)}">Confirmar</button>
+    </div>
+  </div>`;
+}
+
+function receivePanel(r) {
+  const total = pledgeTotal(r);
+  return `<div class="panel green">
+    <div class="t">Quanto chegou?</div>
+    <div class="qtyrow">
+      <input class="input" id="recv-qty" data-keep inputmode="decimal" value="${esc(raw(total || r.desired))}" aria-label="Quantidade recebida">
+      <span class="unit">${esc(r.unit)}</span>
+    </div>
+    <p class="sub">Compromissos somam ${fmt(total)} ${esc(r.unit)}. Ao confirmar, a quantidade entra no estoque.</p>
+    <div class="btns">
+      <button class="btn ghost grow" data-action="close-panels">Cancelar</button>
+      <button class="btn green" style="flex:1.4" data-action="confirm-receive" data-id="${esc(r.id)}">Dar baixa</button>
+    </div>
+  </div>`;
+}
+
+function restockCard(r) {
+  const me = state.user.uid;
+  const total = pledgeTotal(r);
+  const rem = remaining(r);
+  const pct = Math.min(100, Math.round((total / Number(r.desired)) * 100));
+  const mine = r.pledges ? r.pledges[me] : undefined;
+  const who = Object.entries(r.pledges || {})
+    .map(([uid, q]) => `${esc(firstName(userById(uid)?.name || "Alguém"))} ${fmt(q)} ${esc(r.unit)}`);
+  let memberControls;
+  if (state.openPledge === r.id) {
+    memberControls = pledgePanel(r, mine);
+  } else if (mine) {
+    memberControls = `<div class="btns" style="align-items:center">
+      <button class="btn outline small" data-action="open-pledge" data-id="${esc(r.id)}">Alterar meu compromisso</button>
+      <button class="btn link" data-action="drop-pledge" data-id="${esc(r.id)}">Desistir</button></div>`;
+  } else if (rem > 0) {
+    memberControls = `<div class="btns"><button class="btn primary small" data-action="open-pledge" data-id="${esc(r.id)}">Eu levo</button></div>`;
+  } else {
+    memberControls = `<span class="chip count" style="align-self:flex-start;background:var(--green)">Tudo assumido</span>`;
+  }
+  let adminControls = "";
+  if (isAdmin()) {
+    adminControls = state.openReceive === r.id
+      ? receivePanel(r)
+      : `<div class="btns" style="align-items:center">
+          <button class="btn green small grow" data-action="open-receive" data-id="${esc(r.id)}">Confirmar recebimento</button>
+          <button class="btn link" data-action="remove-restock" data-id="${esc(r.id)}">Remover</button></div>`;
+  }
+  return `<div class="card">
+    <div class="row">
+      <div class="grow"><p class="name">${esc(r.name)}</p></div>
+      <span class="chip member">Pedido: ${fmt(r.desired)} ${esc(r.unit)}</span>
+    </div>
+    <div class="progress" role="img" aria-label="${fmt(total)} de ${fmt(r.desired)} ${esc(r.unit)} assumidos"><div style="width:${pct}%"></div></div>
+    <p class="sub" style="color:var(--ink-2)">${who.length ? who.join(" · ") + " · " : "Ninguém assumiu ainda · "}<strong style="color:${rem ? "var(--amber-text)" : "var(--green)"}">${rem ? "falta " + fmt(rem) + " " + esc(r.unit) : "completo"}</strong></p>
+    ${memberControls}
+    ${adminControls}
+  </div>`;
+}
+
+function addRestockRow(it) {
+  return `<div style="padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+    <div><p class="name" style="font-size:15px">${esc(it.name)}</p>
+    <p class="sub">Tem ${fmt(it.quantity)} ${esc(it.unit)} · mínimo ${fmt(it.minimum)} ${esc(it.unit)}</p></div>
+    <div class="addrow">
+      <input class="input sm" data-keep id="add-qty-${esc(it.id)}" inputmode="decimal" placeholder="Quanto repor?" aria-label="Quanto repor de ${esc(it.name)}">
+      <span class="unit">${esc(it.unit)}</span>
+      <button class="btn outline small grow" data-action="add-restock" data-id="${esc(it.id)}">Adicionar à lista</button>
+    </div>
+  </div>`;
+}
+
+function restockText() {
+  const open = openRestock().sort(byCatName);
+  if (!open.length) return "";
+  const groups = {};
+  open.forEach((r) => { (groups[r.category] = groups[r.category] || []).push(r); });
+  let t = "*Reposição do terreiro*\n";
+  Object.keys(groups).sort((a, b) => a.localeCompare(b, "pt-BR")).forEach((c) => {
+    t += "\n*" + c + "*\n";
+    groups[c].forEach((r) => {
+      const rem = remaining(r);
+      t += "- " + r.name + ": " + fmt(r.desired) + " " + r.unit + (rem < r.desired ? " (faltam " + fmt(rem) + " " + r.unit + ")" : "") + "\n";
+    });
+  });
+  t += "\nPara se comprometer com um item, abra o app: " + location.href.split("#")[0];
+  return t;
+}
+
+function restockView() {
+  const open = openRestock().sort(byCatName);
+  const received = state.restock
+    .filter((r) => r.status === "received")
+    .sort((a, b) => (b.receivedAt?.toMillis?.() || 0) - (a.receivedAt?.toMillis?.() || 0))
+    .slice(0, 8);
+  const inList = new Set(open.map((r) => r.itemId));
+  let body = "";
+  if (isAdmin()) {
+    const free = state.items.filter((i) => !inList.has(i.id)).sort(byCatName);
+    const alerts = free.filter(isAlert);
+    const rest = free.filter((i) => !isAlert(i));
+    if (alerts.length) {
+      body += `<div class="card amber"><div class="label amber">EM ALERTA, AINDA FORA DA LISTA (${alerts.length})</div>${alerts.map(addRestockRow).join("")}</div>`;
+    }
+    if (rest.length) {
+      body += `<details class="more"><summary>Adicionar outro item do estoque</summary>${rest.map(addRestockRow).join("")}</details>`;
+    }
+  }
+  body += `<div class="label" style="margin-top:4px">LISTA DE REPOSIÇÃO (${open.length})</div>`;
+  if (open.length) {
+    let cat = null;
+    open.forEach((r) => {
+      if (r.category !== cat) { cat = r.category; body += `<div class="label" style="margin-top:2px;color:var(--ink-2)">${esc(cat)}</div>`; }
+      body += restockCard(r);
+    });
+    const wa = restockText();
+    body += `<a class="btn outline" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa)}">Enviar lista por WhatsApp</a>`;
+  } else {
+    body += `<div class="card soft"><p class="text">Nenhum item na lista de reposição agora.</p></div>`;
+  }
+  if (received.length) {
+    body += `<div class="label" style="margin-top:6px">RECEBIDOS RECENTEMENTE</div>`;
+    body += received.map((r) => {
+      const who = Object.entries(r.pledges || {}).map(([uid, q]) => `${esc(firstName(userById(uid)?.name || "Alguém"))} ${fmt(q)}`).join(" · ");
+      return `<div class="card soft"><p class="name">${esc(r.name)}</p>
+        <p class="sub">Chegou ${fmt(r.receivedQty ?? r.desired)} ${esc(r.unit)}${fmtDate(r.receivedAt) ? " em " + fmtDate(r.receivedAt) : ""}${who ? " · " + who : ""}</p></div>`;
+    }).join("");
+  }
+  return `<div class="screen">
+    ${header("Reposição", "", "Quem leva o quê")}
+    <main class="main">${body}</main>
+    ${nav("reposicao")}
+  </div>`;
+}
+
 /* ---- Roteamento de telas ----------------------------------------- */
 function screen() {
   if (state.loading) return loadingScreen();
@@ -704,6 +1039,9 @@ function screen() {
   if (r.view === "cambones") return isAdmin() ? camboneView() : peopleView();
   if (r.view === "guias") return guidesView();
   if (r.view === "guia") return guideFormView(r.id);
+  if (r.view === "estoque" || r.view === "revisao") return isAdmin() ? stockView() : homeView();
+  if (r.view === "item") return isAdmin() ? itemFormView(r.id) : homeView();
+  if (r.view === "reposicao") return restockView();
   return homeView();
 }
 
@@ -714,13 +1052,13 @@ function isTyping() {
   const a = document.activeElement;
   if (!a) return false;
   if (a.tagName === "SELECT") return true;
-  return a.tagName === "INPUT" && (a.classList.contains("hier") || a.id === "phone");
+  return a.tagName === "INPUT" && (a.classList.contains("hier") || a.id === "phone" || a.hasAttribute("data-keep"));
 }
 
 function render() {
   if (isTyping()) { renderPending = true; return; }
   // Formulário de guia aberto: não apaga o que a pessoa já digitou.
-  if (state.user && isApproved() && document.querySelector('form[data-form="guide"]') && render.lastHash === location.hash) {
+  if (state.user && isApproved() && document.querySelector('form[data-form="guide"], form[data-form="item"]') && render.lastHash === location.hash) {
     renderPending = false;
     return;
   }
@@ -751,6 +1089,11 @@ function stopData() {
   state.links = {};
   state.guides = [];
   state.guidesLoaded = false;
+  state.items = [];
+  state.restock = [];
+  state.meta = null;
+  state.openPledge = null;
+  state.openReceive = null;
 }
 
 function stopAll() {
@@ -850,7 +1193,20 @@ function startData() {
     render();
   }, fatal));
 
+  dataUnsubs.push(onSnapshot(collection(db, "restock"), (snap) => {
+    state.restock = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render();
+  }, fatal));
+
   if (key === "admin") {
+    dataUnsubs.push(onSnapshot(collection(db, "items"), (snap) => {
+      state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    }, fatal));
+    dataUnsubs.push(onSnapshot(doc(db, "meta", "stock"), (snap) => {
+      state.meta = snap.exists() ? snap.data() : null;
+      render();
+    }, fatal));
     dataUnsubs.push(onSnapshot(collection(db, "contacts"), (snap) => {
       const map = {};
       snap.docs.forEach((d) => { map[d.id] = d.data(); });
@@ -971,6 +1327,42 @@ async function saveLinks(mediumUid, cambones, okMsg) {
   }
 }
 
+async function saveItem(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const category = String(data.get("category") || "").trim();
+  const unit = String(data.get("unit") || "").trim();
+  const quantity = num(data.get("quantity"));
+  const minimum = num(data.get("minimum"));
+  const errEl = document.getElementById("item-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome do item.");
+  if (!category) return fail("Informe a categoria.");
+  if (!unit) return fail("Informe a unidade de medida.");
+  if (!(quantity >= 0)) return fail("Digite a quantidade atual. Pode ser 0.");
+  if (!(minimum >= 0)) return fail("Digite a quantidade que dispara o alerta. Pode ser 0.");
+  errEl.hidden = true;
+  const payload = {
+    name: name.slice(0, 80), category: category.slice(0, 40), unit: unit.slice(0, 20),
+    quantity, minimum, note: String(data.get("note") || "").trim().slice(0, 200)
+  };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "items", id), { ...payload, updatedAt: serverTimestamp() });
+    } else {
+      await addDoc(collection(db, "items"), { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    toast("Item salvo.");
+    location.hash = "#estoque";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
 async function saveGuide(form) {
   const data = new FormData(form);
   const id = form.dataset.id;
@@ -1013,7 +1405,11 @@ async function saveGuide(form) {
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-action]");
   if (!el) return;
+  // Fecha o teclado e confirma o que foi digitado antes de agir.
+  const act = document.activeElement;
+  if (act && act !== el && (act.tagName === "INPUT" || act.tagName === "SELECT")) act.blur();
   const { action, uid } = el.dataset;
+  const me = state.user ? state.user.uid : "";
   const person = userById(uid);
   const who = person ? person.name : "esta pessoa";
   switch (action) {
@@ -1056,6 +1452,85 @@ document.addEventListener("click", (ev) => {
       saveLinks(medium, cur.filter((x) => x !== cambone), "Cambone removido.");
       break;
     }
+    case "filter": state.filter = el.dataset.cat; render(); break;
+    case "finish-review":
+      setDoc(doc(db, "meta", "stock"), { lastReviewAt: serverTimestamp() })
+        .then(() => { toast("Revisão concluída."); location.hash = "#estoque"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    case "delete-item": {
+      const it = state.items.find((x) => x.id === el.dataset.id);
+      if (!confirm("Excluir o item " + (it ? it.name : "") + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "items", el.dataset.id))
+        .then(() => { toast("Item excluído."); location.hash = "#estoque"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "open-pledge": state.openPledge = el.dataset.id; state.openReceive = null; render(); break;
+    case "open-receive": state.openReceive = el.dataset.id; state.openPledge = null; render(); break;
+    case "close-panels": state.openPledge = null; state.openReceive = null; render(); break;
+    case "step": {
+      const inp = document.getElementById("pledge-qty");
+      const v = num(inp.value);
+      inp.value = raw(Math.max(0, (Number.isFinite(v) ? v : 0) + Number(el.dataset.dir)));
+      break;
+    }
+    case "pledge-all": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (r) document.getElementById("pledge-qty").value = raw(remaining(r) + Number((r.pledges || {})[me] || 0));
+      break;
+    }
+    case "confirm-pledge": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (!r) break;
+      const mine = Number((r.pledges || {})[me] || 0);
+      const q = num(document.getElementById("pledge-qty").value);
+      if (!(q > 0)) { toast("Digite uma quantidade maior que zero."); break; }
+      if (q > remaining(r) + mine + 1e-9) { toast("Só faltam " + fmt(remaining(r) + mine) + " " + r.unit + "."); break; }
+      updateDoc(doc(db, "restock", r.id), { ["pledges." + me]: q })
+        .then(() => { state.openPledge = null; toast("Combinado: você leva " + fmt(q) + " " + r.unit + "."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "drop-pledge": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (!r || !confirm("Desistir de levar " + r.name + "?")) break;
+      updateDoc(doc(db, "restock", r.id), { ["pledges." + me]: deleteField() })
+        .then(() => toast("Compromisso removido."))
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "confirm-receive": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (!r) break;
+      const q = num(document.getElementById("recv-qty").value);
+      if (!(q > 0)) { toast("Digite a quantidade que chegou."); break; }
+      const item = state.items.find((i) => i.id === r.itemId);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "restock", r.id), { status: "received", receivedQty: q, receivedAt: serverTimestamp() });
+      if (item) batch.update(doc(db, "items", item.id), { quantity: increment(q), updatedAt: serverTimestamp() });
+      batch.commit()
+        .then(() => { state.openReceive = null; toast(item ? "Recebido. Estoque atualizado." : "Recebimento registrado."); render(); })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "remove-restock": {
+      const r = state.restock.find((x) => x.id === el.dataset.id);
+      if (!r || !confirm("Tirar " + r.name + " da lista de reposição? Os compromissos assumidos serão apagados.")) break;
+      deleteDoc(doc(db, "restock", r.id)).then(() => toast("Item removido da lista.")).catch((e) => toast(errMsg(e)));
+      break;
+    }
+    case "add-restock": {
+      const it = state.items.find((x) => x.id === el.dataset.id);
+      if (!it) break;
+      const q = num(document.getElementById("add-qty-" + it.id).value);
+      if (!(q > 0)) { toast("Digite quanto quer repor."); break; }
+      addDoc(collection(db, "restock"), {
+        itemId: it.id, name: it.name, category: it.category, unit: it.unit,
+        desired: q, status: "open", pledges: {}, createdAt: serverTimestamp()
+      }).then(() => toast(it.name + " entrou na lista.")).catch((e) => toast(errMsg(e)));
+      break;
+    }
     case "pick-cat": {
       const form = el.closest("form");
       form.querySelector('input[name="category"]').value = el.dataset.cat;
@@ -1080,10 +1555,21 @@ document.addEventListener("submit", (ev) => {
   ev.preventDefault();
   if (form.dataset.form === "phone") savePhone(form);
   if (form.dataset.form === "guide") saveGuide(form);
+  if (form.dataset.form === "item") saveItem(form);
 });
 
 document.addEventListener("change", (ev) => {
   const el = ev.target;
+  if (el.dataset && el.dataset.qty) {
+    const it = state.items.find((i) => i.id === el.dataset.qty);
+    const n = num(el.value);
+    if (!(n >= 0)) { toast("Digite um número válido."); if (it) el.value = raw(it.quantity); return; }
+    if (it && n === Number(it.quantity)) return;
+    updateDoc(doc(db, "items", el.dataset.qty), { quantity: n, updatedAt: serverTimestamp() })
+      .then(() => toast("Quantidade salva."))
+      .catch((e) => toast(errMsg(e)));
+    return;
+  }
   if (el.classList && el.classList.contains("med-toggle")) {
     const nm = userById(el.dataset.uid)?.name || "A pessoa";
     updateUser(el.dataset.uid, { medium: el.checked },
