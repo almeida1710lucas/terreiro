@@ -37,11 +37,15 @@ button{cursor:pointer}
 .grow{flex:1;min-width:0}
 .kicker{font-size:12px;font-weight:600;opacity:.95;line-height:1.25}
 .top h1{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.top .btn{flex:none}
 .main{flex:1;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
 .nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 4px calc(10px + env(safe-area-inset-bottom,0px));flex:none}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:700}
 .nav a[aria-current="page"]{color:var(--red);font-weight:800}
 .nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{color:var(--red-text);font-weight:800;border-bottom-color:var(--red)}
 .card{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}
 .card.soft{background:var(--surface);border-color:var(--surface)}
 .card.amber{background:var(--amber-bg);border-color:#E8B77A}
@@ -49,34 +53,38 @@ button{cursor:pointer}
 .card.yellow{background:var(--yellow-bg);border-color:var(--yellow)}
 .label{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);margin:2px 0 0}
 .label.blue{color:var(--blue-text)} .label.amber{color:var(--amber-text)}
-.title{font-size:17px;font-weight:800;line-height:1.3;margin:0}
+.title{font-size:17px;font-weight:800;line-height:1.3;margin:0;overflow-wrap:anywhere}
 .name{font-size:16px;font-weight:800;margin:0;overflow-wrap:anywhere}
 .sub{font-size:13px;font-weight:600;color:var(--muted);margin:0;overflow-wrap:anywhere}
 .text{font-size:15px;font-weight:600;color:var(--ink-2);line-height:1.45;margin:0}
 .row{display:flex;align-items:center;gap:12px}
-.row.top-align{align-items:flex-start}
 .btns{display:flex;gap:8px}
 .btn{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.primary{background:var(--red);color:#fff}
 .btn.green{background:var(--green);color:#fff}
+.btn.gold{background:var(--yellow);color:#3A2C00}
 .btn.ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--muted)}
 .btn.outline{background:#fff;color:var(--red-text);border:1.5px solid var(--red)}
+.btn.dashed{background:#fff;color:var(--red-text);border:1.5px dashed var(--red)}
 .btn.small{min-height:44px;font-size:14px;padding:0 14px}
 .btn.grow{flex:1}
 .btn[disabled]{opacity:.6;cursor:default}
 .btn.link{background:transparent;color:var(--red-text);padding:0 6px;min-height:44px;font-size:14px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
 .avatar{width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;overflow:hidden}
 .avatar.gold{background:var(--yellow-bg);color:var(--yellow-text);border:1.5px solid var(--yellow)}
+.avatar.sm{width:32px;height:32px;font-size:14px}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.chip.owner{background:var(--yellow);color:#3A2C00}
-.chip.admin{background:var(--yellow-bg);color:var(--yellow-text);border:1.5px solid var(--yellow);padding:2px 9px}
-.chip.member{background:#EDE9E3;color:var(--ink-2)}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+.chip.owner{background:var(--yellow);color:#3A2C00;white-space:nowrap}
+.chip.admin{background:var(--yellow-bg);color:var(--yellow-text);border:1.5px solid var(--yellow);padding:2px 9px;white-space:nowrap}
+.chip.member{background:#EDE9E3;color:var(--ink-2);white-space:nowrap}
 .chip.count{background:var(--blue);color:#fff}
 .field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:14px;font-weight:800}
+.field label,.field .lbl{font-size:14px;font-weight:800}
 .input{min-height:46px;width:100%;border:1.5px solid #C9C2B8;border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;color:var(--ink);background:#fff}
 .input.sm{min-height:44px;font-size:15px}
+select.input{padding-right:8px}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center}
 .center .big{width:132px;height:132px;border-radius:50%;background:#fff}
 .center h2{margin:0;font-size:22px;font-weight:800;line-height:1.25}
@@ -85,14 +93,31 @@ button{cursor:pointer}
 .gbtn{min-height:50px;width:100%;max-width:340px;border:1.5px solid #C9C2B8;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .gbtn svg{width:22px;height:22px}
 .err{background:#FDE7E7;border:1.5px solid #E7A3A3;color:#7A1414;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;width:100%;max-width:340px;text-align:left}
+.main .err{max-width:none}
 .note{font-size:13px;font-weight:600;color:var(--muted);max-width:340px;line-height:1.4}
 .list > .item{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .list > .item:last-child{border-bottom:0}
-.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .soon{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink-2)}
 .soon .dot{width:10px;height:10px;border-radius:50%;background:var(--yellow);flex:none}
+.soon .dot.ok{background:var(--green)}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.gicon{display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.gi{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;margin:0;font-size:14px}
+.kv dt{font-weight:800;color:var(--muted)}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.kv dd.empty{color:var(--muted);font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.cat span.t{font-size:11px;font-weight:700;color:var(--ink-2);line-height:1.15;text-align:center}
+.cat[aria-pressed="true"]{border:2.5px solid var(--red);background:#FFF5F5;padding:5.5px 1.5px}
+.cat[aria-pressed="true"] span.t{font-weight:800;color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink)}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow select{flex:1;min-width:0}
+.sticky-actions{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;flex:none}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;max-width:90%;text-align:center;z-index:10;display:none}
 #toast.show{display:block}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}}
@@ -109,18 +134,16 @@ import {
   signInWithPopup, signInWithRedirect, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
-  collection, serverTimestamp
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
+  collection, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 /* ------------------------------------------------------------------ */
 /* Configuração                                                        */
 /* ------------------------------------------------------------------ */
 const OWNER_EMAIL = "almeida1710lucas@gmail.com";
-const HIERARCHY_SUGGESTIONS = ["Médium", "Cambone", "Assistente", "Ogã", "Frequentador"];
+const BASE_HIERARCHY = ["PP", "MP", "Baba"];
 
-// Quando o app está publicado no Firebase Hosting, o login usa o próprio
-// endereço do site, o que evita bloqueios de navegadores no celular.
 const onHosting = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
 const firebaseConfig = {
   apiKey: "AIzaSyAojHL_4ClroBP-K4gcWlQP_Z6xJlASXR8",
@@ -137,22 +160,77 @@ auth.languageCode = "pt-BR";
 const db = getFirestore(app);
 
 /* ------------------------------------------------------------------ */
+/* Categorias de guias (ícone e cores de cada entidade)                */
+/* ------------------------------------------------------------------ */
+const CATS = [
+  // Caboclos
+  { id: "ogum", kind: "caboclo", label: "Ogum", fg: "#1E4E9C", bg: "#E3ECFA",
+    svg: '<path d="M20 4L9 15"/><path d="M6.5 12.5l5 5"/><path d="M8 16l-4 4"/><path d="M20 4l-.5 4.5L15.5 4z"/>' },
+  { id: "oxossi", kind: "caboclo", label: "Oxóssi", fg: "#17703A", bg: "#E3F3E8",
+    svg: '<path d="M8 3a12 12 0 0 1 0 18"/><path d="M8 3v18"/><path d="M4 12h16"/><path d="M16 8l4 4-4 4"/><path d="M4 12l-1.5-2.5M4 12l-1.5 2.5"/>' },
+  { id: "xango", kind: "caboclo", label: "Xangô", fg: "#7A4A12", bg: "#F4E8D8",
+    svg: '<path d="M8 21V3"/><path d="M8 4h5c4 0 7 2 8 6-2 3-5 4-9 4H8"/>' },
+  { id: "obaluae", kind: "caboclo", label: "Obaluaê / Omolu", fg: "#4A3F3A", bg: "#ECE6E2",
+    svg: '<path d="M12 3v18"/><path d="M6 9h12"/>' },
+  { id: "oxum", kind: "caboclo", label: "Oxum", fg: "#8A6A00", bg: "#FFF3C4",
+    svg: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M9 21h6"/>' },
+  { id: "iemanja", kind: "caboclo", label: "Iemanjá", fg: "#0A6E9C", bg: "#DFF3FB",
+    svg: '<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>' },
+  { id: "iansa", kind: "caboclo", label: "Iansã", fg: "#B3261E", bg: "#FBE4E2",
+    svg: '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>' },
+  { id: "nana", kind: "caboclo", label: "Nanã", fg: "#6B4A9C", bg: "#EEE5F8",
+    svg: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>' },
+  { id: "quebra-galho", kind: "caboclo", label: "Quebra-Galho", fg: "#2F7D4F", bg: "#E6F4EA",
+    svg: '<path d="M12 21V8"/><path d="M12 14c-4 0-6-2-6-5 4 0 6 2 6 5z"/><path d="M12 10c4 0 6-2 6-5-4 0-6 2-6 5z"/>' },
+  { id: "caboclo-retorno", kind: "caboclo", label: "Caboclo do Retorno", fg: "#5F646A", bg: "#EDE9E3",
+    svg: '<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/>' },
+  // Guias de consulta
+  { id: "exu", kind: "consulta", label: "Exu", fg: "#7A1414", bg: "#F8DEDE",
+    svg: '<path d="M12 3v18"/><path d="M6 4v4a6 6 0 0 0 12 0V4"/>' },
+  { id: "pombagira", kind: "consulta", label: "Pombagira", fg: "#A3185A", bg: "#FBE0EE",
+    svg: '<path d="M7 3h10c0 5-2 8-5 8S7 8 7 3z"/><path d="M12 11v9M8 21h8"/>' },
+  { id: "exu-mirim", kind: "consulta", label: "Exu Mirim", fg: "#B45309", bg: "#FEF1E0",
+    svg: '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>' },
+  { id: "marinheiro", kind: "consulta", label: "Marinheiro", fg: "#1E4E9C", bg: "#E3ECFA",
+    svg: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 3 3 6 7 6s7-3 7-6"/>' },
+  { id: "baiano", kind: "consulta", label: "Baiano", fg: "#8A6A00", bg: "#FFF3C4",
+    svg: '<path d="M3 16h18"/><path d="M6 16c0-6 3-9 6-9s6 3 6 9"/><path d="M6.5 13h11"/>' },
+  { id: "boiadeiro", kind: "consulta", label: "Boiadeiro", fg: "#7A4A12", bg: "#F4E8D8",
+    svg: '<path d="M6 3v9a6 6 0 0 0 12 0V3"/><path d="M6 3h3M15 3h3"/><path d="M9 9h.01M15 9h.01M12 16h.01"/>' },
+  { id: "cigano", kind: "consulta", label: "Cigano", fg: "#6B4A9C", bg: "#EEE5F8",
+    svg: '<circle cx="12" cy="10" r="6"/><path d="M7 20h10M9 16l-1 4M15 16l1 4"/>' },
+  { id: "baiano-ze", kind: "consulta", label: "Baiano de Zé", fg: "#C62828", bg: "#FDE3E3",
+    svg: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/>' },
+  { id: "preto-velho", kind: "consulta", label: "Preto Velho", fg: "#3D4146", bg: "#ECE6E2",
+    svg: '<path d="M3 17h10a5 5 0 0 0 5-5V7"/><path d="M15 7h6v3h-6z"/>' },
+  { id: "ere", kind: "consulta", label: "Erê", fg: "#C2185B", bg: "#FCE4EF",
+    svg: '<circle cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="2.5"/><path d="M12 15v7"/>' }
+];
+const CAT_BY_ID = Object.fromEntries(CATS.map((c) => [c.id, c]));
+const KIND_LABEL = { caboclo: "Caboclo", consulta: "Guia de consulta" };
+
+/* ------------------------------------------------------------------ */
 /* Estado                                                              */
 /* ------------------------------------------------------------------ */
 const state = {
   loading: true,
   user: null,
-  profile: null,       // users/{uid}
-  contact: undefined,  // contacts/{uid}; undefined = ainda não carregou, null = não existe
-  users: [],           // todos os cadastros (para membros aprovados)
-  contacts: {},        // uid -> { email, phone } (só para administradores)
+  profile: null,        // users/{uid}
+  contact: undefined,   // contacts/{uid}; undefined = carregando, null = não existe
+  users: [],            // todos os cadastros (membros aprovados)
+  contacts: {},         // uid -> { email, phone } (só administradores)
+  links: {},            // mediumUid -> { cambones: [uid] }
+  guides: [],           // guias que a pessoa pode ver
+  guidesLoaded: false,
   loginError: "",
   fatal: "",
   busy: false
 };
-let unsubs = [];       // inscrições de sessão
-let dirUnsubs = [];    // inscrições do diretório de pessoas
-let dirKey = "";
+let sessionUnsubs = [];
+let dataUnsubs = [];
+let dataKey = "";
+const guideUnsubs = new Map();
+const guideSnaps = new Map();
 let renderPending = false;
 
 /* ------------------------------------------------------------------ */
@@ -163,6 +241,15 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 const firstName = (n) => String(n || "").trim().split(/\s+/)[0] || "";
 const initial = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
 const byName = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const isMediumUser = (u) => u.medium === true;
+// Sugestões do campo de hierarquia: o que já foi digitado por alguém, mais as opções fixas.
+function hierarchyOptions() {
+  const set = new Set(BASE_HIERARCHY);
+  state.users.forEach((u) => { if (u.hierarchy) set.add(u.hierarchy); });
+  return [...set].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+}
+const userById = (uid) => state.users.find((u) => u.uid === uid);
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -172,9 +259,13 @@ function toast(msg) {
   toast.t = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-function currentView() {
-  const h = (location.hash || "").replace("#", "");
-  return h === "pessoas" ? "pessoas" : "inicio";
+function route() {
+  const [name, arg] = (location.hash || "").replace("#", "").split("/");
+  if (name === "pessoas") return { view: "pessoas" };
+  if (name === "cambones") return { view: "cambones" };
+  if (name === "guias") return { view: "guias" };
+  if (name === "guia") return { view: "guia", id: arg || null };
+  return { view: "inicio" };
 }
 
 const isApproved = () => state.profile?.status === "approved";
@@ -194,16 +285,26 @@ function errMsg(e) {
 const ICON = {
   home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   people: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.7"/></svg>',
+  star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>',
+  plus: '<svg class="ic" style="width:18px;height:18px;stroke-width:2.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  pencil: '<svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'
 };
 
+function catIcon(cat, box) {
+  const c = cat || { fg: "#5F646A", bg: "#EDE9E3", svg: "" };
+  return `<span class="gicon" style="width:${box}px;height:${box}px;background:${c.bg};color:${c.fg}">
+    <svg class="gi" viewBox="0 0 24 24" aria-hidden="true">${c.svg}</svg></span>`;
+}
+
 /* ------------------------------------------------------------------ */
-/* Telas                                                               */
+/* Peças de tela                                                       */
 /* ------------------------------------------------------------------ */
-function header(title) {
+function header(title, actionHtml) {
   return `<header class="top">
     <div class="logo"><img src="icons/icon-192.png" alt="Brasão da Tenda de Umbanda Caboclo Ubirajara e João Canoeiro"></div>
     <div class="grow"><div class="kicker">Tenda Caboclo Ubirajara e João Canoeiro</div><h1>${esc(title)}</h1></div>
+    ${actionHtml || ""}
   </header>`;
 }
 
@@ -211,10 +312,33 @@ function nav(view) {
   const cur = (v) => (v === view ? ' aria-current="page"' : "");
   return `<nav class="nav" aria-label="Navegação principal">
     <a href="#inicio"${cur("inicio")}>${ICON.home}Início</a>
+    <a href="#guias"${cur("guias")}>${ICON.star}Guias</a>
     <a href="#pessoas"${cur("pessoas")}>${ICON.people}Pessoas</a>
   </nav>`;
 }
 
+function peopleTabs(active) {
+  if (!isAdmin()) return "";
+  const cur = (v) => (v === active ? ' aria-current="page"' : "");
+  return `<div class="tabs"><a href="#pessoas"${cur("pessoas")}>Pessoas</a><a href="#cambones"${cur("cambones")}>Cambones</a></div>`;
+}
+
+function avatarHtml(u, gold, small) {
+  const img = u.photoURL
+    ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`
+    : esc(initial(u.name));
+  return `<div class="avatar${gold ? " gold" : ""}${small ? " sm" : ""}" aria-hidden="true">${img}</div>`;
+}
+
+function roleChip(role) {
+  if (role === "owner") return '<span class="chip owner">Admin principal</span>';
+  if (role === "admin") return '<span class="chip admin">Administrador</span>';
+  return '<span class="chip member">Membro</span>';
+}
+
+/* ------------------------------------------------------------------ */
+/* Telas                                                               */
+/* ------------------------------------------------------------------ */
 function loadingScreen() {
   return `<div class="screen"><div class="center"><div class="spin" role="status" aria-label="Carregando"></div></div></div>`;
 }
@@ -273,9 +397,11 @@ function rejectedScreen() {
   </div></div>`;
 }
 
+/* ---- Início ------------------------------------------------------- */
 function homeView() {
   const pending = isAdmin() ? state.users.filter((u) => u.status === "pending") : [];
   const name = firstName(state.profile.name);
+  const myCambonaCount = Object.values(state.links).filter((l) => (l.cambones || []).includes(state.user.uid)).length;
   const pendingCard = pending.length
     ? `<div class="card blue">
         <div class="row"><div class="label blue grow">PARA VOCÊ APROVAR</div><span class="chip count">${pending.length}</span></div>
@@ -283,18 +409,26 @@ function homeView() {
         <a class="btn outline small" href="#pessoas">Ver cadastros</a>
       </div>`
     : "";
+  const camboneCard = myCambonaCount
+    ? `<div class="card yellow">
+        <div class="label" style="color:var(--yellow-text)">VOCÊ É CAMBONE</div>
+        <p class="text">${myCambonaCount === 1 ? "De 1 médium. Veja os guias dele." : "De " + myCambonaCount + " médiuns. Veja os guias deles."}</p>
+        <a class="btn outline small" href="#guias">Ver guias</a>
+      </div>`
+    : "";
   return `<div class="screen">
     ${header("Olá, " + name)}
     <main class="main">
       ${pendingCard}
+      ${camboneCard}
       <div class="card soft">
         <div class="label">JÁ FUNCIONA</div>
-        <div class="soon"><span class="dot" style="background:var(--green)"></span>Login com Google e aprovação de cadastros</div>
-        <div class="soon"><span class="dot" style="background:var(--green)"></span>Lista de pessoas, hierarquia e administradores</div>
+        <div class="soon"><span class="dot ok"></span>Login com Google e aprovação de cadastros</div>
+        <div class="soon"><span class="dot ok"></span>Pessoas, hierarquia e administradores</div>
+        <div class="soon"><span class="dot ok"></span>Guias dos médiuns e cambones</div>
       </div>
       <div class="card">
         <div class="label">EM CONSTRUÇÃO</div>
-        <div class="soon"><span class="dot"></span>Cambones e guias</div>
         <div class="soon"><span class="dot"></span>Estoque e lista de reposição</div>
         <div class="soon"><span class="dot"></span>Escala de limpeza</div>
         <div class="soon"><span class="dot"></span>Giras e listas de pedidos</div>
@@ -305,19 +439,7 @@ function homeView() {
   </div>`;
 }
 
-function avatarHtml(u, gold) {
-  const img = u.photoURL
-    ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`
-    : esc(initial(u.name));
-  return `<div class="avatar${gold ? " gold" : ""}" aria-hidden="true">${img}</div>`;
-}
-
-function roleChip(role) {
-  if (role === "owner") return '<span class="chip owner">Admin principal</span>';
-  if (role === "admin") return '<span class="chip admin">Administrador</span>';
-  return '<span class="chip member">Membro</span>';
-}
-
+/* ---- Pessoas ------------------------------------------------------ */
 function pendingCardHtml(u) {
   const c = state.contacts[u.uid] || {};
   return `<div class="card blue">
@@ -336,8 +458,7 @@ function pendingCardHtml(u) {
 }
 
 function memberRowAdmin(u) {
-  const me = state.user.uid;
-  const self = u.uid === me;
+  const self = u.uid === state.user.uid;
   const c = state.contacts[u.uid] || {};
   const canEditHier = isOwner() || u.role === "member";
   const canRemove = !self && (isOwner() ? u.role !== "owner" : u.role === "member");
@@ -354,9 +475,10 @@ function memberRowAdmin(u) {
     <div class="field">
       <label for="h-${esc(u.uid)}">Hierarquia na casa</label>
       <input class="input sm hier" id="h-${esc(u.uid)}" data-uid="${esc(u.uid)}" list="hier-list"
-        value="${esc(u.hierarchy || "")}" placeholder="${canEditHier ? "Ex.: médium, cambone" : ""}"
+        value="${esc(u.hierarchy || "")}" placeholder="${canEditHier ? "Ex.: PP, MP, Baba" : ""}"
         maxlength="60" autocomplete="off"${canEditHier ? "" : " disabled"}>
     </div>
+    <label class="check"><input type="checkbox" class="med-toggle" data-uid="${esc(u.uid)}"${u.medium ? " checked" : ""}${canEditHier ? "" : " disabled"}>É médium (recebe guias e cambones)</label>
     ${canRole || canRemove ? `<div class="btns">
       ${canRole ? `<button class="btn outline small grow" data-action="role" data-uid="${esc(u.uid)}" data-role="${u.role === "admin" ? "member" : "admin"}">${u.role === "admin" ? "Voltar a membro" : "Tornar administrador"}</button>` : ""}
       ${canRemove ? `<button class="btn link" data-action="reject" data-uid="${esc(u.uid)}" data-confirm="1">Remover acesso</button>` : ""}
@@ -387,7 +509,7 @@ function peopleView() {
       : `<p class="sub">Nenhum cadastro pendente.</p>`;
     body += `<div class="label" style="margin-top:6px">MEMBROS (${approved.length})</div>
       <div class="list">${approved.map(memberRowAdmin).join("")}</div>
-      <datalist id="hier-list">${HIERARCHY_SUGGESTIONS.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>`;
+      <datalist id="hier-list">${hierarchyOptions().map((s) => `<option value="${esc(s)}">`).join("")}</datalist>`;
     if (rejected.length) {
       body += `<div class="label" style="margin-top:6px">ACESSOS RECUSADOS (${rejected.length})</div>
         <div class="list">${rejected.map((u) => `<div class="item"><div class="row">
@@ -401,11 +523,174 @@ function peopleView() {
   }
   return `<div class="screen">
     ${header("Pessoas")}
+    ${peopleTabs("pessoas")}
     <main class="main">${body}</main>
     ${nav("pessoas")}
   </div>`;
 }
 
+/* ---- Cambones (administradores) ----------------------------------- */
+function camboneRow(mediumUid, u) {
+  return `<div class="row" style="min-height:48px;border-top:1px solid var(--line)">
+    ${avatarHtml(u, false, true)}
+    <div class="grow"><p class="name" style="font-size:15px">${esc(u.name)}</p></div>
+    <button class="btn link" data-action="unlink" data-medium="${esc(mediumUid)}" data-cambone="${esc(u.uid)}">Remover</button>
+  </div>`;
+}
+
+function camboneOptions(list) {
+  return list.map((u) => `<option value="${esc(u.uid)}">${esc(u.name)}${u.hierarchy ? " (" + esc(u.hierarchy) + ")" : ""}</option>`).join("");
+}
+
+function camboneCard(m, approved) {
+  const linked = (state.links[m.uid]?.cambones || []).map(userById).filter(Boolean);
+  const linkedIds = new Set(linked.map((u) => u.uid));
+  const candidates = approved.filter((u) => u.uid !== m.uid && !linkedIds.has(u.uid));
+  return `<div class="card">
+    <div class="row" style="margin-bottom:4px">
+      ${avatarHtml(m, true)}
+      <div class="grow"><p class="name">${esc(m.name)}</p></div>
+      <span class="chip admin">Médium</span>
+    </div>
+    ${linked.length ? linked.map((u) => camboneRow(m.uid, u)).join("") : `<p class="sub" style="padding:4px 0">Nenhum cambone associado ainda</p>`}
+    ${candidates.length ? `<div class="linkrow" style="margin-top:6px">
+        <label class="sr" for="sel-${esc(m.uid)}" style="position:absolute;left:-9999px">Escolher cambone para ${esc(m.name)}</label>
+        <select class="input sm" id="sel-${esc(m.uid)}"><option value="">Escolher pessoa…</option>${camboneOptions(candidates)}</select>
+        <button class="btn dashed small" data-action="link" data-medium="${esc(m.uid)}">${ICON.plus}Associar</button>
+      </div>` : ""}
+  </div>`;
+}
+
+function camboneView() {
+  const approved = state.users.filter((u) => u.status === "approved").sort(byName);
+  const hasLinks = (u) => (state.links[u.uid]?.cambones || []).length > 0;
+  const mediums = approved.filter((u) => isMediumUser(u) || hasLinks(u));
+  const others = approved.filter((u) => !mediums.includes(u));
+  let body = `<p class="sub">Associe cada cambone ao médium que ele acompanha. O cambone passa a ver os guias desse médium, só para leitura.</p>`;
+  body += mediums.length
+    ? mediums.map((m) => camboneCard(m, approved)).join("")
+    : `<div class="card amber"><p class="text">Nenhum médium na lista ainda. Adicione abaixo quem é médium.</p></div>`;
+  if (others.length) {
+    body += `<div class="card soft">
+      <div class="label">ADICIONAR MÉDIUM</div>
+      <div class="linkrow">
+        <label for="add-medium-sel" style="position:absolute;left:-9999px">Escolher quem é médium</label>
+        <select class="input sm" id="add-medium-sel"><option value="">Escolher pessoa…</option>${camboneOptions(others)}</select>
+        <button class="btn outline small" data-action="add-medium">Adicionar</button>
+      </div>
+      <p class="sub">Para tirar alguém desta lista, desmarque "É médium" na aba Pessoas.</p>
+    </div>`;
+  }
+  return `<div class="screen">
+    ${header("Cambones")}
+    ${peopleTabs("cambones")}
+    <main class="main">${body}</main>
+    ${nav("pessoas")}
+  </div>`;
+}
+
+/* ---- Guias -------------------------------------------------------- */
+function guideCard(g, editable) {
+  const cat = CAT_BY_ID[g.category];
+  const val = (v) => (v ? `<dd>${esc(v)}</dd>` : `<dd class="empty">Não informado</dd>`);
+  return `<div class="card">
+    <div class="row">
+      ${catIcon(cat, 56)}
+      <div class="grow">
+        <p class="title">${esc(g.name)}</p>
+        ${cat ? `<span class="chip" style="margin-top:4px;background:${cat.bg};color:${cat.fg}">${KIND_LABEL[g.kind] || ""} · ${esc(cat.label)}</span>` : ""}
+      </div>
+      ${editable ? `<a class="iconbtn" href="#guia/${esc(g.id)}" aria-label="Editar ${esc(g.name)}">${ICON.pencil}</a>` : ""}
+    </div>
+    <dl class="kv">
+      <dt>Paramenta</dt>${val(g.paramenta)}
+      <dt>Bebida</dt>${val(g.bebida)}
+      <dt>Fumo</dt>${val(g.fumo)}
+    </dl>
+  </div>`;
+}
+
+function guidesView() {
+  const me = state.user.uid;
+  const sortG = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+  const mine = state.guides.filter((g) => g.ownerUid === me).sort(sortG);
+  const others = state.guides.filter((g) => g.ownerUid !== me);
+  const owners = [...new Set(others.map((g) => g.ownerUid))]
+    .map((uid) => ({ uid, user: userById(uid) }))
+    .sort((a, b) => byName(a.user || { name: "" }, b.user || { name: "" }));
+  let body = `<div class="label">MEUS GUIAS (${mine.length})</div>`;
+  body += mine.length
+    ? mine.map((g) => guideCard(g, true)).join("")
+    : `<div class="card soft"><p class="text">Você ainda não cadastrou nenhum guia. Toque em Novo guia para começar.</p></div>`;
+  owners.forEach(({ uid, user }) => {
+    const isCambone = (state.links[uid]?.cambones || []).includes(me);
+    const list = others.filter((g) => g.ownerUid === uid).sort(sortG);
+    body += `<div class="label" style="margin-top:8px">GUIAS DE ${esc((user?.name || "Médium").toUpperCase())}${isCambone ? " · VOCÊ É CAMBONE" : ""}</div>`;
+    body += list.map((g) => guideCard(g, false)).join("");
+  });
+  return `<div class="screen">
+    ${header("Guias", `<a class="btn gold small" href="#guia">${ICON.plus}Novo guia</a>`)}
+    <main class="main">${body}</main>
+    ${nav("guias")}
+  </div>`;
+}
+
+function guideFormView(id) {
+  const me = state.user.uid;
+  const existing = id ? state.guides.find((g) => g.id === id && g.ownerUid === me) : null;
+  if (id && !existing) {
+    if (!state.guidesLoaded) return loadingScreen();
+    return `<div class="screen">
+      ${header("Guia")}
+      <main class="main"><div class="card soft"><p class="text">Este guia não foi encontrado ou não é seu.</p></div>
+      <a class="btn outline" href="#guias">Voltar para os guias</a></main>
+      ${nav("guias")}</div>`;
+  }
+  const g = existing || { name: "", category: "", paramenta: "", bebida: "", fumo: "" };
+  const catBtn = (c) => `<button type="button" class="cat" data-action="pick-cat" data-cat="${c.id}" aria-pressed="${g.category === c.id}">
+      ${catIcon(c, 40)}<span class="t">${esc(c.label)}</span></button>`;
+  return `<div class="screen">
+    ${header(existing ? "Editar guia" : "Novo guia")}
+    <form data-form="guide" data-id="${esc(id || "")}" novalidate style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="main">
+        <div class="field">
+          <label for="g-name">Nome do guia</label>
+          <input class="input" id="g-name" name="name" maxlength="80" autocomplete="off" placeholder="Ex.: Caboclo Sete Flechas" value="${esc(g.name)}">
+        </div>
+        <div class="field">
+          <span class="lbl" id="cat-lbl">Categoria</span>
+          <input type="hidden" name="category" value="${esc(g.category)}">
+          <div class="label">CABOCLOS</div>
+          <div class="cats" role="group" aria-labelledby="cat-lbl">${CATS.filter((c) => c.kind === "caboclo").map(catBtn).join("")}</div>
+          <div class="label" style="margin-top:6px">GUIAS DE CONSULTA</div>
+          <div class="cats" role="group" aria-labelledby="cat-lbl">${CATS.filter((c) => c.kind === "consulta").map(catBtn).join("")}</div>
+        </div>
+        <div class="field">
+          <label for="g-par">Paramenta</label>
+          <input class="input" id="g-par" name="paramenta" maxlength="300" autocomplete="off" placeholder="Ex.: cocar, arco e flecha" value="${esc(g.paramenta)}">
+        </div>
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <div class="field grow">
+            <label for="g-beb">Bebida</label>
+            <input class="input" id="g-beb" name="bebida" maxlength="100" autocomplete="off" placeholder="Ex.: cerveja" value="${esc(g.bebida)}">
+          </div>
+          <div class="field grow">
+            <label for="g-fum">Fumo</label>
+            <input class="input" id="g-fum" name="fumo" maxlength="100" autocomplete="off" placeholder="Ex.: charuto" value="${esc(g.fumo)}">
+          </div>
+        </div>
+        <div id="guide-err" class="err" role="alert" hidden></div>
+        ${existing ? `<button type="button" class="btn link" style="align-self:flex-start" data-action="delete-guide" data-id="${esc(id)}">Excluir este guia</button>` : ""}
+      </div>
+      <div class="sticky-actions">
+        <a class="btn ghost grow" href="#guias">Cancelar</a>
+        <button class="btn primary" type="submit" style="flex:1.6">Salvar guia</button>
+      </div>
+    </form>
+  </div>`;
+}
+
+/* ---- Roteamento de telas ----------------------------------------- */
 function screen() {
   if (state.loading) return loadingScreen();
   if (!state.user) return loginScreen();
@@ -414,7 +699,12 @@ function screen() {
   if (!state.contact || !state.contact.phone) return phoneScreen();
   if (state.profile.status === "pending") return pendingScreen();
   if (state.profile.status === "rejected") return rejectedScreen();
-  return currentView() === "pessoas" ? peopleView() : homeView();
+  const r = route();
+  if (r.view === "pessoas") return peopleView();
+  if (r.view === "cambones") return isAdmin() ? camboneView() : peopleView();
+  if (r.view === "guias") return guidesView();
+  if (r.view === "guia") return guideFormView(r.id);
+  return homeView();
 }
 
 /* ------------------------------------------------------------------ */
@@ -422,38 +712,51 @@ function screen() {
 /* ------------------------------------------------------------------ */
 function isTyping() {
   const a = document.activeElement;
-  return !!(a && a.tagName === "INPUT" && (a.classList.contains("hier") || a.id === "phone"));
+  if (!a) return false;
+  if (a.tagName === "SELECT") return true;
+  return a.tagName === "INPUT" && (a.classList.contains("hier") || a.id === "phone");
 }
 
 function render() {
   if (isTyping()) { renderPending = true; return; }
+  // Formulário de guia aberto: não apaga o que a pessoa já digitou.
+  if (state.user && isApproved() && document.querySelector('form[data-form="guide"]') && render.lastHash === location.hash) {
+    renderPending = false;
+    return;
+  }
   renderPending = false;
   document.getElementById("app").innerHTML = screen();
   const main = document.querySelector(".main");
-  if (main && render.lastView !== currentView()) { main.scrollTop = 0; }
-  render.lastView = currentView();
+  if (main && render.lastHash !== location.hash) { main.scrollTop = 0; }
+  render.lastHash = location.hash;
 }
 
 document.addEventListener("focusout", () => {
   setTimeout(() => { if (renderPending && !isTyping()) render(); }, 50);
 });
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => { render.lastHash = null; render(); });
 
 /* ------------------------------------------------------------------ */
-/* Dados: sessão                                                       */
+/* Dados                                                               */
 /* ------------------------------------------------------------------ */
-function stopAll() {
-  unsubs.forEach((u) => u());
-  unsubs = [];
-  stopDirectory();
-}
-
-function stopDirectory() {
-  dirUnsubs.forEach((u) => u());
-  dirUnsubs = [];
-  dirKey = "";
+function stopData() {
+  dataUnsubs.forEach((u) => u());
+  dataUnsubs = [];
+  dataKey = "";
+  guideUnsubs.forEach((u) => u());
+  guideUnsubs.clear();
+  guideSnaps.clear();
   state.users = [];
   state.contacts = {};
+  state.links = {};
+  state.guides = [];
+  state.guidesLoaded = false;
+}
+
+function stopAll() {
+  sessionUnsubs.forEach((u) => u());
+  sessionUnsubs = [];
+  stopData();
 }
 
 function fatal(e) {
@@ -478,37 +781,94 @@ async function ensureProfile(user) {
   });
 }
 
-function startDirectory() {
-  // Só membros aprovados leem a lista de pessoas; só administradores leem contatos.
+function rebuildGuides() {
+  const map = new Map();
+  guideSnaps.forEach((list) => list.forEach((g) => map.set(g.id, g)));
+  state.guides = [...map.values()];
+}
+
+// Quais guias assinar: administradores veem todos; os demais veem os próprios
+// e os dos médiuns de quem são cambones.
+function syncGuides() {
+  if (!isApproved()) return;
+  const uid = state.user.uid;
+  const wanted = new Set();
+  if (isAdmin()) {
+    wanted.add("all");
+  } else {
+    wanted.add("own");
+    Object.entries(state.links).forEach(([mid, l]) => {
+      if ((l.cambones || []).includes(uid)) wanted.add("of:" + mid);
+    });
+  }
+  [...guideUnsubs.keys()].forEach((k) => {
+    if (!wanted.has(k)) {
+      guideUnsubs.get(k)();
+      guideUnsubs.delete(k);
+      guideSnaps.delete(k);
+      rebuildGuides();
+    }
+  });
+  wanted.forEach((k) => {
+    if (guideUnsubs.has(k)) return;
+    const q = k === "all"
+      ? collection(db, "guides")
+      : query(collection(db, "guides"), where("ownerUid", "==", k === "own" ? uid : k.slice(3)));
+    guideUnsubs.set(k, onSnapshot(q, (snap) => {
+      guideSnaps.set(k, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      state.guidesLoaded = true;
+      rebuildGuides();
+      render();
+    }, (e) => {
+      console.warn("guias:", k, e);
+      guideUnsubs.delete(k);
+      guideSnaps.delete(k);
+      state.guidesLoaded = true;
+      rebuildGuides();
+      render();
+    }));
+  });
+}
+
+function startData() {
   const key = isApproved() ? (isAdmin() ? "admin" : "member") : "";
-  if (key === dirKey) return;
-  stopDirectory();
-  dirKey = key;
+  if (key === dataKey) return;
+  stopData();
+  dataKey = key;
   if (!key) return;
 
-  dirUnsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+  dataUnsubs.push(onSnapshot(collection(db, "users"), (snap) => {
     state.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
     render();
   }, fatal));
 
+  dataUnsubs.push(onSnapshot(collection(db, "links"), (snap) => {
+    const map = {};
+    snap.docs.forEach((d) => { map[d.id] = d.data(); });
+    state.links = map;
+    syncGuides();
+    render();
+  }, fatal));
+
   if (key === "admin") {
-    dirUnsubs.push(onSnapshot(collection(db, "contacts"), (snap) => {
+    dataUnsubs.push(onSnapshot(collection(db, "contacts"), (snap) => {
       const map = {};
       snap.docs.forEach((d) => { map[d.id] = d.data(); });
       state.contacts = map;
       render();
     }, fatal));
   }
+  syncGuides();
 }
 
 function startSession(user) {
-  unsubs.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
+  sessionUnsubs.push(onSnapshot(doc(db, "users", user.uid), (snap) => {
     state.profile = snap.exists() ? { uid: snap.id, ...snap.data() } : null;
     state.loading = false;
-    startDirectory();
+    startData();
     render();
   }, fatal));
-  unsubs.push(onSnapshot(doc(db, "contacts", user.uid), (snap) => {
+  sessionUnsubs.push(onSnapshot(doc(db, "contacts", user.uid), (snap) => {
     state.contact = snap.exists() ? snap.data() : null;
     render();
   }, fatal));
@@ -602,11 +962,59 @@ async function updateUser(uid, patch, okMsg) {
   }
 }
 
+async function saveLinks(mediumUid, cambones, okMsg) {
+  try {
+    await setDoc(doc(db, "links", mediumUid), { cambones, updatedAt: serverTimestamp() });
+    if (okMsg) toast(okMsg);
+  } catch (e) {
+    toast(errMsg(e));
+  }
+}
+
+async function saveGuide(form) {
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  const name = String(data.get("name") || "").trim();
+  const category = String(data.get("category") || "");
+  const errEl = document.getElementById("guide-err");
+  const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView({ block: "nearest" }); };
+  if (!name) return fail("Escreva o nome do guia.");
+  if (!CAT_BY_ID[category]) return fail("Escolha a categoria do guia.");
+  errEl.hidden = true;
+  const payload = {
+    name: name.slice(0, 80),
+    category,
+    kind: CAT_BY_ID[category].kind,
+    paramenta: String(data.get("paramenta") || "").trim().slice(0, 300),
+    bebida: String(data.get("bebida") || "").trim().slice(0, 100),
+    fumo: String(data.get("fumo") || "").trim().slice(0, 100)
+  };
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    if (id) {
+      await updateDoc(doc(db, "guides", id), { ...payload, updatedAt: serverTimestamp() });
+    } else {
+      await addDoc(collection(db, "guides"), {
+        ...payload,
+        ownerUid: state.user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    toast("Guia salvo.");
+    location.hash = "#guias";
+  } catch (e) {
+    btn.disabled = false;
+    fail(errMsg(e));
+  }
+}
+
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-action]");
   if (!el) return;
   const { action, uid } = el.dataset;
-  const person = state.users.find((u) => u.uid === uid);
+  const person = userById(uid);
   const who = person ? person.name : "esta pessoa";
   switch (action) {
     case "login": login(); break;
@@ -625,6 +1033,44 @@ document.addEventListener("click", (ev) => {
       updateUser(uid, { role }, msg);
       break;
     }
+    case "link": {
+      const medium = el.dataset.medium;
+      const sel = document.getElementById("sel-" + medium);
+      if (!sel || !sel.value) { toast("Escolha uma pessoa na lista."); break; }
+      const cur = state.links[medium]?.cambones || [];
+      saveLinks(medium, [...new Set([...cur, sel.value])], "Cambone associado.");
+      break;
+    }
+    case "add-medium": {
+      const sel = document.getElementById("add-medium-sel");
+      if (!sel || !sel.value) { toast("Escolha uma pessoa na lista."); break; }
+      const nm = userById(sel.value)?.name || "A pessoa";
+      updateUser(sel.value, { medium: true }, nm + " entrou na lista de médiuns.");
+      break;
+    }
+    case "unlink": {
+      const { medium, cambone } = el.dataset;
+      const cur = state.links[medium]?.cambones || [];
+      const nm = userById(cambone)?.name || "esta pessoa";
+      if (!confirm("Remover " + nm + " como cambone? Ela deixa de ver os guias desse médium.")) break;
+      saveLinks(medium, cur.filter((x) => x !== cambone), "Cambone removido.");
+      break;
+    }
+    case "pick-cat": {
+      const form = el.closest("form");
+      form.querySelector('input[name="category"]').value = el.dataset.cat;
+      form.querySelectorAll(".cat").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
+      break;
+    }
+    case "delete-guide": {
+      const id = el.dataset.id;
+      const g = state.guides.find((x) => x.id === id);
+      if (!confirm("Excluir o guia " + (g ? g.name : "") + "? Isso não pode ser desfeito.")) break;
+      deleteDoc(doc(db, "guides", id))
+        .then(() => { toast("Guia excluído."); location.hash = "#guias"; })
+        .catch((e) => toast(errMsg(e)));
+      break;
+    }
   }
 });
 
@@ -633,10 +1079,17 @@ document.addEventListener("submit", (ev) => {
   if (!form) return;
   ev.preventDefault();
   if (form.dataset.form === "phone") savePhone(form);
+  if (form.dataset.form === "guide") saveGuide(form);
 });
 
 document.addEventListener("change", (ev) => {
   const el = ev.target;
+  if (el.classList && el.classList.contains("med-toggle")) {
+    const nm = userById(el.dataset.uid)?.name || "A pessoa";
+    updateUser(el.dataset.uid, { medium: el.checked },
+      el.checked ? nm + " agora é médium." : nm + " saiu da lista de médiuns.");
+    return;
+  }
   if (!el.classList || !el.classList.contains("hier")) return;
   const value = el.value.trim().slice(0, 60);
   updateUser(el.dataset.uid, { hierarchy: value }, "Hierarquia salva.");
